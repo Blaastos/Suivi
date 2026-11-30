@@ -3705,7 +3705,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
       (fm.horsN?'<div class="l"><span>Portes hors astreinte<small>'+fm.horsN+' porte(s)</small></span><b>'+eur(fm.hors)+'</b></div>':'')+
       '<div class="l t"><span>Total estimé du mois<small>en plus du salaire</small></span><b>'+eur(fm.total)+'</b></div></div>';
     var sal=num(settings.salaire);
-    if(sal>0) h+='<div class="fin" style="margin-top:10px"><div class="l"><span>Salaire net de base</span><b>'+eur(sal)+'</b></div><div class="l"><span>+ heures sup, primes et astreintes</span><b>'+eur(fm.total)+'</b></div><div class="l t"><span>À toucher ce mois-ci (estimé)<small>seulement dans l\'appli, pas dans les PDF ni les e-mails</small></span><b>'+eur(sal+fm.total)+'</b></div></div>';
+    if(sal>0) h+='<div class="fin" style="margin-top:10px"><div class="l"><span>Salaire net de base</span><b>'+eur(sal)+'</b></div><div class="l"><span>+ heures sup, primes et astreintes</span><b>'+eur(fm.total)+'</b></div><div class="l t"><span>À toucher ce mois-ci (estimé)<small>aussi ajouté en bas du PDF du mois</small></span><b>'+eur(sal+fm.total)+'</b></div></div>';
     t.push('TOTAL : '+keys.length+' jours | '+totI+' interventions | compté '+fmt(totC)+' | HS '+fmt(totH)+' ('+totH+' min) | '+Math.round(totK*10)/10+' km');
     if(hmo.n) t.push('PORTES HORS ASTREINTE : '+hmo.n+' porte(s) | '+eur(hmo.total));
     t.push('HEURES SUP EN EUROS : '+fmt(totH)+' x '+eur(taux())+'/h = '+eur(fm.hs));
@@ -4093,6 +4093,18 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     o6.columnStyles={1:{halign:'right',textColor:C_GREY},2:{halign:'right',fontStyle:'bold'}};
     o6.didParseCell=function(h){ if((h.section==='head'||h.section==='foot')&&h.column.index>0) h.cell.styles.halign='right'; };
     doc.autoTable(o6);
+    var salp=num(settings.salaire);
+    if(salp>0){
+      var ys=doc.lastAutoTable.finalY+8; if(ys>250){ doc.addPage(); ys=22; }
+      var o9=tableBase(); o9.startY=ys; o9.head=[['Salaire + primes','Detail','Montant']];
+      o9.body=[['Salaire net de base','',eur(salp,true)],['Heures sup, primes et astreintes','(total estime ci-dessus)',eur(fm.total,true)]];
+      o9.foot=[['SALAIRE + PRIMES DU MOIS','',eur(salp+fm.total,true)]]; o9.showFoot='lastPage';
+      o9.headStyles={fillColor:C_NAVY,textColor:[255,255,255]};
+      o9.footStyles={fillColor:C_NAVY,textColor:[255,255,255],fontStyle:'bold',fontSize:12};
+      o9.columnStyles={1:{halign:'right',textColor:C_GREY},2:{halign:'right',fontStyle:'bold'}};
+      o9.didParseCell=function(h){ if((h.section==='head'||h.section==='foot')&&h.column.index>0) h.cell.styles.halign='right'; };
+      doc.autoTable(o9);
+    }
     pdfFooter(doc);
     var name='recap_mois_'+mois+'.pdf';
     if(!noSave) doc.save(name);
