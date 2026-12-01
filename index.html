@@ -898,6 +898,13 @@
 
   <div id="tabVeh" style="display:none">
   <section class="card">
+    <div class="row" style="align-items:flex-end">
+      <div class="field" style="flex:2 1 160px"><label for="vSel">🚗 Véhicule</label><select id="vSel"></select></div>
+      <button type="button" class="primary" id="vAddVeh" style="flex:none">+ Ajouter un véhicule</button>
+    </div>
+    <button type="button" class="danger" id="vDelVeh" style="display:none;margin-top:10px">Supprimer ce véhicule</button>
+  </section>
+  <section class="card">
     <h2>Mon véhicule</h2>
     <div class="row">
       <div class="field"><label for="vPlate">Plaque d'immatriculation</label><input type="text" id="vPlate" maxlength="12" placeholder="AB-123-CD" autocomplete="off" autocapitalize="characters"></div>
@@ -3155,7 +3162,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
   // une entrée = liste de photos (les anciennes sauvegardes contiennent une seule photo, on les accepte aussi)
   function asList(v){
     if(!v) return [];
-    return (Array.isArray(v)?v:[v]).filter(okPhoto).slice(0,24).map(function(p){ var o={d:p.d,w:p.w,h:p.h}; if(typeof p.r==='string'&&p.r) o.r=p.r.slice(0,40); return o; });
+    return (Array.isArray(v)?v:[v]).filter(okPhoto).slice(0,60).map(function(p){ var o={d:p.d,w:p.w,h:p.h}; if(typeof p.r==='string'&&p.r) o.r=p.r.slice(0,40); return o; });
   }
   function nbPhotos(key){ return asList(PH[key]).length; }
   function loadPhotos(keys){
@@ -4432,19 +4439,24 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
       fluids:arr(v.fluids,function(o){ var d=vDate(o.date),w=cleanStr(o.what).slice(0,40); return d&&w?{id:vId(o),date:d,what:w,st:o.st==='fill'?'fill':'ok',note:cleanStr(o.note)}:null; },3000)
     };
   }
-  var veh=cleanVeh(load(KEY_VEH,{}));
-  function saveVeh(){ store(KEY_VEH,veh); }
+  var KEY_VEHS='hs_vehs_v1';
+  var vAll={main:cleanVeh(load(KEY_VEH,{}))}, vList=['main'], vCur='main';
+  (function(){ var m=load(KEY_VEHS,{}); if(m&&Array.isArray(m.extra)) m.extra.slice(0,10).forEach(function(x){ if(x&&typeof x.id==='string'&&/^[\w-]{1,40}$/.test(x.id)&&x.id!=='main'&&!vAll[x.id]){ vAll[x.id]=cleanVeh(x.data); vList.push(x.id); } }); if(m&&typeof m.cur==='string'&&vAll[m.cur]) vCur=m.cur; })();
+  var veh=vAll[vCur];
+  function saveVeh(){ store(KEY_VEH,vAll.main); store(KEY_VEHS,{cur:vCur,extra:vList.slice(1).map(function(id){ return {id:id,data:vAll[id]}; })}); }
+  function vExtK(id){ return id==='main'?'veh|ext':'veh|ext|'+id; }
+  function vIntK(id){ return id==='main'?'veh|int':'veh|int|'+id; }
+  function vKeysFor(id){ var ks=[vExtK(id),vIntK(id)], v=vAll[id]; V_PHK.forEach(function(k){ v[V_KIND[k]].forEach(function(x){ ks.push(vKey(k,x.id)); }); }); return ks; }
+  function vEveryKey(){ var ks=[]; vList.forEach(function(id){ vKeysFor(id).forEach(function(k){ ks.push(k); }); }); return ks; }
+  function vLabel(id){ var v=vAll[id], n=vList.indexOf(id)+1; return (v.plate||v.model)?[v.plate,v.model].filter(Boolean).join(' · '):(id==='main'?'Véhicule 1':'Nouveau véhicule ('+n+')'); }
+  function vSwitch(id){ if(!vAll[id]) return; vCur=id; veh=vAll[id]; }
   function vDesc(a,b){ return a.date<b.date?1:a.date>b.date?-1:0; }
   function vCurKm(){ var m=null; veh.kms.forEach(function(k){ if(!m||k.date>m.date||(k.date===m.date&&k.km>m.km)) m=k; }); return m; }
   function vDaysAgo(d){ return Math.round((Date.parse(today()+'T12:00:00')-Date.parse(d+'T12:00:00'))/864e5); }
   function vAgo(d){ var n=vDaysAgo(d); return n<=0?'aujourd\'hui':n===1?'hier':'il y a '+n+' j'; }
   function vLastWash(t){ var l=veh.washes.filter(function(x){ return x.type===t; }).sort(vDesc); return l[0]||null; }
   function vKey(kind,id){ return 'veh|'+kind+'|'+id; }
-  function vAllKeys(){
-    var ks=['veh|ext','veh|int'];
-    V_PHK.forEach(function(k){ veh[V_KIND[k]].forEach(function(x){ ks.push(vKey(k,x.id)); }); });
-    return ks;
-  }
+  function vAllKeys(){ return vKeysFor(vCur); }
   // état d'un entretien à prévoir
   function vTodoState(x){
     var cm=vCurKm(), parts=[], lvl=0;
@@ -4470,15 +4482,17 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     return '<div class="vit"><div class="dpi" style="border-top:0;padding:4px 0"><div class="t"><b>'+title+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</div>'+(right?'<div class="m">'+right+'</div>':'')+
       '<button type="button" class="del" data-vdel="'+kind+'" data-vid="'+x.id+'" aria-label="Supprimer">🗑️</button></div>'+vPhHtml(vKey(kind,x.id),60,'Ajouter des photos')+'</div>';
   }
+  function vRenderSel(){ var sel=$('vSel'); sel.innerHTML=vList.map(function(id){ return '<option value="'+id+'"'+(id===vCur?' selected':'')+'>'+esc(vLabel(id))+'</option>'; }).join('')+(vList.length>1&&vCur!=='main'?'':''); $('vDelVeh').style.display=vCur==='main'?'none':''; }
   var vRenderT=0;
   function renderVeh(){
     if(!$('tabVeh')) return;
     var need=vAllKeys().filter(function(k){ return PH[k]===undefined; });
     if(need.length&&!vRenderT){ vRenderT=1; loadPhotos(need).then(function(){ vRenderT=0; if($('tabVeh').style.display!=='none') renderVeh(); }); }
+    vRenderSel();
     if(document.activeElement!==$('vPlate')) $('vPlate').value=veh.plate;
     if(document.activeElement!==$('vModel')) $('vModel').value=veh.model;
-    $('vPhExt').innerHTML=vPhHtml('veh|ext',60,'Ajouter des photos de l\'extérieur');
-    $('vPhInt').innerHTML=vPhHtml('veh|int',60,'Ajouter des photos de l\'intérieur');
+    $('vPhExt').innerHTML=vPhHtml(vExtK(vCur),60,'Ajouter des photos de l\'extérieur');
+    $('vPhInt').innerHTML=vPhHtml(vIntK(vCur),60,'Ajouter des photos de l\'intérieur');
     var cm=vCurKm(), h='';
     $('vKmNow').innerHTML=cm?'<div class="vbig">'+vKmTxt(cm.km)+'</div><div class="vsub">relevé du '+fmtDate(cm.date)+' ('+vAgo(cm.date)+')</div>':'<div class="dpnote">Aucun relevé pour l\'instant : note ton kilométrage ci-dessous.</div>';
     $('vkKm').placeholder=cm?'ex. '+(cm.km+100):'0';
@@ -4515,15 +4529,28 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     ['vkDate','vwDate','vbDate','vyDate','vlDate','vpDate'].forEach(function(id){ $(id).value=today(); });
     $('vlWhat').innerHTML=V_FLUIDS.map(function(f){ return '<option>'+esc(f)+'</option>'; }).join('')+'<option value="__other">Autre…</option>';
     $('vlWhat').addEventListener('change',function(){ $('vlOtherRow').style.display=this.value==='__other'?'':'none'; });
-    $('vPlate').addEventListener('input',function(){ veh.plate=this.value.toUpperCase().slice(0,12); saveVeh(); });
-    $('vModel').addEventListener('input',function(){ veh.model=this.value.slice(0,60); saveVeh(); });
+    $('vPlate').addEventListener('input',function(){ veh.plate=this.value.toUpperCase().slice(0,12); saveVeh(); vRenderSel(); });
+    $('vModel').addEventListener('input',function(){ veh.model=this.value.slice(0,60); saveVeh(); vRenderSel(); });
+    $('vSel').addEventListener('change',function(){ vSwitch(this.value); saveVeh(); renderVeh(); window.scrollTo(0,0); });
+    $('vAddVeh').addEventListener('click',function(){
+      if(vList.length>=10){ fMsg('vkMsg','10 véhicules maximum.'); return; }
+      var id='v'+uid().replace(/[^\w-]/g,'').slice(0,14); vAll[id]=cleanVeh({}); vList.push(id); vSwitch(id); saveVeh(); renderVeh(); $('vPlate').focus();
+    });
+    $('vDelVeh').addEventListener('click',function(){
+      if(vCur==='main') return; var id=vCur, lb=vLabel(id);
+      ask('Supprimer ce véhicule ?',lb+'. Tous ses relevés, entretiens, pannes et photos seront supprimés.',['Supprimer','Garder']).then(function(i){
+        if(i!==0) return; vKeysFor(id).forEach(function(k){ setPhotos(k,[]); });
+        vList=vList.filter(function(x){return x!==id;}); delete vAll[id]; vSwitch('main'); saveVeh(); renderVeh();
+      });
+    });
   }
   vInit();
   (function(){
     var ICS=['🚗','🛣️','🚿','🛠️','🛑','🛞','⚠️','🛢️'], st={};
     try{ st=JSON.parse(localStorage.getItem('hs_vopen_v1')||'{}')||{}; }catch(e){ st={}; }
-    Array.prototype.forEach.call($('tabVeh').querySelectorAll('section.card'),function(c,i){
-      var h=c.querySelector('h2'), key=h.textContent.trim(); h.setAttribute('data-ic',ICS[i]||'🚗'); h.setAttribute('role','button'); h.setAttribute('tabindex','0');
+    var icn=0;
+    Array.prototype.forEach.call($('tabVeh').querySelectorAll('section.card'),function(c){
+      var h=c.querySelector('h2'); if(!h) return; var i=icn++, key=h.textContent.trim(); h.setAttribute('data-ic',ICS[i]||'🚗'); h.setAttribute('role','button'); h.setAttribute('tabindex','0');
       var b=document.createElement('div'); b.className='vbody'; while(h.nextSibling) b.appendChild(h.nextSibling); c.appendChild(b);
       function ap(){ var cl=!st[key]; c.classList.toggle('vclosed',cl); h.setAttribute('aria-expanded',cl?'false':'true'); }
       function tg(){ st[key]=!st[key]; ap(); try{ localStorage.setItem('hs_vopen_v1',JSON.stringify(st)); }catch(e){} }
@@ -4647,8 +4674,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     var ks=veh.kms.slice().sort(function(a,b){ return a.date<b.date?1:a.date>b.date?-1:b.km-a.km; });
     tbl('Relevés kilométriques',['Date','Kilométrage','Écart'],ks.slice(0,15).map(function(k,i){ var p=ks[i+1]; return [shortDay(k.date)+'/'+k.date.slice(2,4),vKmTxt(k.km),p?'+'+vKmTxt(Math.max(0,k.km-p.km)):'-']; }),{1:{halign:'right',fontStyle:'bold'},2:{halign:'right'}},function(h){ if(h.section==='head'&&h.column.index>0) h.cell.styles.halign='right'; });
     var L=[];
-    asList(PH['veh|ext']).forEach(function(p,i,a){ L.push({o:p,c:'Extérieur'+(a.length>1?' ('+(i+1)+'/'+a.length+')':'')}); });
-    asList(PH['veh|int']).forEach(function(p,i,a){ L.push({o:p,c:'Intérieur'+(a.length>1?' ('+(i+1)+'/'+a.length+')':'')}); });
+    asList(PH[vExtK(vCur)]).forEach(function(p,i,a){ L.push({o:p,c:'Extérieur'+(a.length>1?' ('+(i+1)+'/'+a.length+')':'')}); });
+    asList(PH[vIntK(vCur)]).forEach(function(p,i,a){ L.push({o:p,c:'Intérieur'+(a.length>1?' ('+(i+1)+'/'+a.length+')':'')}); });
     [['p','pannes',function(x){ return 'Problème : '+(x.title||'-'); }],['w','washes',function(x){ return 'Lavage '+(x.type==='ext'?'extérieur':'intérieur'); }],['b','brakes',function(){ return 'Plaquettes'; }],['t','tyres',function(){ return 'Pneus'; }],['f','fluids',function(x){ return x.what; }],['k','kms',function(x){ return 'Relevé '+vKmTxt(x.km); }],['td','todo',function(x){ return 'À prévoir : '+x.label; }]].forEach(function(g){
       veh[g[1]].slice().sort(function(a,b){ return (b.date||'')<(a.date||'')?-1:1; }).forEach(function(x){ asList(PH[vKey(g[0],x.id)]).forEach(function(p,i,a){ L.push({o:p,c:g[2](x)+(x.date?' - '+fmtDate(x.date):'')+(a.length>1?' ('+(i+1)+'/'+a.length+')':'')}); }); });
     });
@@ -4673,7 +4700,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
   $('vReport').addEventListener('click',function(){
     var cm=vCurKm(), h='<h3 style="margin:0 0 4px">🚗 Rapport véhicule'+(veh.plate?' · '+esc(veh.plate):'')+'</h3>';
     h+='<div class="dpsum" style="grid-template-columns:1fr 1fr"><div class="tt"><small>Kilométrage</small><b>'+(cm?esc(vKmTxt(cm.km)):'–')+'</b></div><div><small>À prévoir</small><b>'+veh.todo.length+'</b></div></div>';
-    var np=asList(PH['veh|ext']).length+asList(PH['veh|int']).length; vAllKeys().forEach(function(k){ if(k!=='veh|ext'&&k!=='veh|int') np+=asList(PH[k]).length; });
+    var np=0; vAllKeys().forEach(function(k){ np+=asList(PH[k]).length; });
     h+='<div class="dpnote">'+veh.brakes.length+' plaquettes · '+veh.tyres.length+' pneus · '+veh.fluids.length+' contrôles de niveaux · '+veh.pannes.length+' problème(s) · '+veh.washes.length+' lavages · '+np+' photo(s)</div>';
     loadPhotos(vAllKeys()).then(function(){
       openDlg(h,vehText(),function(){ pdfVeh(); },function(notify){
@@ -4686,7 +4713,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
   function buildPayload(withPhotos){
     var ks=[];
     if(withPhotos){
-      vAllKeys().forEach(function(k){ ks.push(k); });
+      vEveryKey().forEach(function(k){ ks.push(k); });
       Object.keys(days).forEach(function(dk){ KINDS.forEach(function(kind){ ks.push(dk+'|'+kind); }); });
       dep.fuel.forEach(function(f){ ks.push('fuel|'+f.id); });
       dep.achats.forEach(function(f){ ks.push('ach|'+f.id); });
@@ -4694,7 +4721,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     return loadPhotos(ks).then(function(){
       var photos={}, n=0;
       ks.forEach(function(k){ var l=asList(PH[k]); if(l.length){ photos[k]=l; n+=l.length; } });
-      return {app:'suivi-journee',version:3,exportedAt:new Date().toISOString(),settings:backupSettings(),days:days,draft:cur,photos:photos,astreintes:periods,depenses:dep,stock:stock,vehicule:veh,codes:codes,_n:n};
+      return {app:'suivi-journee',version:3,exportedAt:new Date().toISOString(),settings:backupSettings(),days:days,draft:cur,photos:photos,astreintes:periods,depenses:dep,stock:stock,vehicule:vAll.main,vehicules:vList.slice(1).map(function(id){ return {id:id,data:vAll[id]}; }),codes:codes,_n:n};
     });
   }
   $('backup').addEventListener('click',function(){
@@ -4786,6 +4813,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
       }
       if(Array.isArray(data.codes)){ var hc={}; codes.forEach(function(x){ hc[x.id]=1; }); cleanCodes(data.codes).forEach(function(x){ if(!hc[x.id]){ codes.push(x); } }); saveCodes(); renderCodes(); }
       var nv=0, vJobs=[];
+      var vPrev=vCur; vSwitch('main');
       if(data.vehicule&&typeof data.vehicule==='object'){
         var cv=cleanVeh(data.vehicule);
         if(!veh.plate&&cv.plate) veh.plate=cv.plate; if(!veh.model&&cv.model) veh.model=cv.model;
@@ -4797,6 +4825,15 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
         ['veh|ext','veh|int'].forEach(function(k){ var l=asList((data.photos||{})[k]); if(l.length) vJobs.push(loadPhotos([k]).then(function(){ if(!asList(PH[k]).length) return setPhotos(k,l); })); });
         saveVeh(); renderVeh();
       }
+      if(Array.isArray(data.vehicules)){
+        data.vehicules.slice(0,10).forEach(function(xv){
+          if(!xv||typeof xv.id!=='string'||!/^[\w-]{1,40}$/.test(xv.id)||xv.id==='main'||vAll[xv.id]||vList.length>=10) return;
+          vAll[xv.id]=cleanVeh(xv.data); vList.push(xv.id); nv++;
+          vKeysFor(xv.id).forEach(function(k){ var l=asList((data.photos||{})[k]); if(l.length) vJobs.push(setPhotos(k,l)); });
+        });
+        saveVeh();
+      }
+      vSwitch(vAll[vPrev]?vPrev:'main'); saveVeh(); renderVeh();
       var np=0;
       if(Array.isArray(data.astreintes)){
         data.astreintes.forEach(function(q){
@@ -5105,7 +5142,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
   var KEY_BK='hs_bk_v1', bkBusy=false, bkNote={t:'',bad:false};
   function bkState(){ var s=load(KEY_BK,{}); return (s&&typeof s==='object')?s:{}; }
   function bkSig(){
-    var s=''; [KEY_DAYS,KEY_DEP,KEY_STOCK,KEY_AST,KEY_SET,KEY_VEH,KEY_CODES].forEach(function(k){ try{ s+=(localStorage.getItem(k)||'')+'|'; }catch(e){} });
+    var s=''; [KEY_DAYS,KEY_DEP,KEY_STOCK,KEY_AST,KEY_SET,KEY_VEH,KEY_VEHS,KEY_CODES].forEach(function(k){ try{ s+=(localStorage.getItem(k)||'')+'|'; }catch(e){} });
     try{ s+=(localStorage.getItem('hs_phv')||'0'); }catch(e){}
     var h=5381; for(var i=0;i<s.length;i++) h=((h<<5)+h+s.charCodeAt(i))|0;
     return s.length+':'+h;
