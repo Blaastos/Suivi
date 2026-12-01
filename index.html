@@ -3946,7 +3946,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     y=pdfSection(doc,y,'Déroulé de la journée');
     var body=[['Départ de la maison',d.depart||'–',kmTxt(d.kmAller)]];
     if(d.tard) body.push(['Journee de 14h a 21h','','']);
-    if(d.dp) body.push(['Passage au dépôt'+(String(d.dpMotif||'').trim()?'\n'+ws(String(d.dpMotif).trim()):''),'Arrivée '+(d.dpA||'?')+'   -   Départ '+(d.dpD||'?')+(d.dpc?'  (compte dans T3-T6)':''),'']);
+    if(d.dp) body.push(['Passage au dépôt'+(String(d.dpMotif||'').trim()?'\n'+ws(String(d.dpMotif).trim()):''),'Arrivée '+(d.dpA||'?')+'   -   Départ '+(d.dpD||'?'),'']);
     if(!its.length) body.push(['Aucun ticket saisi','','']);
     its.forEach(function(i,n){
       var x=diff(i.debut,i.fin);
