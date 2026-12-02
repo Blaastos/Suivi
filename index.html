@@ -3699,6 +3699,9 @@ var PZ_MAP={"sermoyer":"1.1","arbigny":"1.1","saint benigne":"1.1","pont de vaux
   }
   function pzTitle(s){ return s.toLowerCase().replace(/(^|[\s\-'])([a-zà-ÿ])/g,function(_,a,b){ return a+b.toUpperCase(); }); }
   function pzParse(txt,dups){
+    // recolle les cellules d'une même porte (mise en page du mail : une cellule par ligne)
+    var recs=[], cur=null; String(txt).split(/\r?\n/).forEach(function(l){ if(!l.trim()) return; if(/^\s*\d{5,7}(?![\d:])/.test(l)){ cur=l.trim(); recs.push(cur); } else if(cur!==null) recs[recs.length-1]+='\t'+l.trim(); });
+    if(recs.length) txt=recs.join('\n');
     var out=[], seen={}, re=/(\d{5,7})[ \t]+(\S[^\n\t]*?)[ \t]+\d{1,7}[ \t]*[:;.][ \t]*GTC[_ ]([A-Za-z0-9]+)[_ ](\d+)[_ ](\d+)([^\n]*)/g, m;
     while((m=re.exec(txt))){
       if(!dups){ if(seen[m[1]]) continue; seen[m[1]]=1; }
