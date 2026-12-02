@@ -279,6 +279,14 @@
   .pzw{font-size:12px;color:#b45309;font-weight:700}
   .pzck{flex:none;width:38px;height:38px;border-radius:11px;border:2px solid #ef4444;background:var(--card);color:#fff;font-size:22px;font-weight:800;display:grid;place-items:center;padding:0;-webkit-tap-highlight-color:transparent}
   .pzr.dn .pzck{background:#16a34a;border-color:#16a34a}
+  .pzr{flex-wrap:wrap}
+  .pzr.dn.late{border-color:#f59e0b;background:rgba(245,158,11,.12);box-shadow:0 0 0 3px rgba(245,158,11,.28),0 0 18px 4px rgba(245,158,11,.45);animation:none}
+  .pzr.late .pzck{background:#f59e0b;border-color:#f59e0b}
+  .pzlt{flex:none;width:38px;height:38px;border-radius:11px;border:2px solid #f59e0b;background:var(--card);font-size:19px;display:grid;place-items:center;padding:0;-webkit-tap-highlight-color:transparent}
+  .pzr.late .pzlt{background:#f59e0b}
+  .pzlim{font-weight:700;color:var(--text)!important}
+  .pzlate{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13.5px;font-weight:700;color:#b45309;border-top:1px dashed rgba(245,158,11,.6);padding-top:8px}
+  .pzlate input{width:auto;min-width:140px;padding:6px 8px;font-size:15px}
   .pzhid{margin-top:12px;font-size:13px;color:var(--muted)}
   .pzday{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
   .pzday b{flex:1}.pzday .pzdn{font-weight:800;color:#15803d}.pzday .pzdn.z{color:#b91c1c}
@@ -3694,9 +3702,9 @@ var PZ_MAP={"sermoyer":"1.1","arbigny":"1.1","saint benigne":"1.1","pont de vaux
     var out=[], seen={}, re=/(\d{5,7})[ \t]+(\S[^\n\t]*?)[ \t]+\d{1,7}[ \t]*[:;.][ \t]*GTC[_ ]([A-Za-z0-9]+)[_ ](\d+)[_ ](\d+)([^\n]*)/g, m;
     while((m=re.exec(txt))){
       if(!dups){ if(seen[m[1]]) continue; seen[m[1]]=1; }
-      var rest=m[6], nro=(rest.match(/NRO[_ ]?(\d+)[_ ](\d+)/)||[]), dt=(rest.match(/(20\d\d-\d\d-\d\d)/)||[])[1]||'';
+      var rest=m[6], nro=(rest.match(/NRO[_ ]?(\d+)[_ ](\d+)/)||[]), dts=rest.match(/20\d\d-\d\d-\d\d[ T]\d\d:\d\d/g)||[], dt=(rest.match(/(20\d\d-\d\d-\d\d)/)||[])[1]||'', lim=dts.length>1?dts[dts.length-1].slice(-5):'';
       var zr=pzZone(m[2]);
-      out.push({id:m[1],commune:m[2].replace(/^[|.\s]+/,'').trim(),door:m[3]+'-'+m[4]+'-'+m[5],nro:nro[1]?'NRO_'+nro[1]+'_'+nro[2]:'',date:dt,zone:zr?zr.z:'',flag:zr?zr.f:false});
+      out.push({id:m[1],commune:m[2].replace(/^[|.\s]+/,'').trim(),door:m[3]+'-'+m[4]+'-'+m[5],nro:nro[1]?'NRO_'+nro[1]+'_'+nro[2]:'',date:dt,lim:lim,zone:zr?zr.z:'',flag:zr?zr.f:false});
     }
     return out;
   }
@@ -3715,13 +3723,15 @@ var PZ_MAP={"sermoyer":"1.1","arbigny":"1.1","saint benigne":"1.1","pont de vaux
     var seen={}, uniq=[]; rows.forEach(function(r){ if(!seen[r.id]){ seen[r.id]=1; uniq.push(r); } }); rows.length=0; uniq.forEach(function(r){ rows.push(r); });
     return fixed;
   }
+  function pzD(day,id){ var v=day.done[id]; if(!v) return null; return typeof v==='string'?{t:v,late:false}:v; }
+  function pzLate(dd,lim){ if(!dd||!dd.late||!lim) return ''; var a=lim.split(':'), b=dd.t.split(':'); var m=((+b[0]*60+ +b[1])-(+a[0]*60+ +a[1])+1440)%1440; return m>0&&m<720?'(+'+(m>=60?Math.floor(m/60)+' h '+(m%60?m%60+' min':''):m+' min')+')':''; }
   function pzNow(){ var d=new Date(); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
   function pzImport(rows){
     var D=pzLoad(), added=0, days={};
     rows.forEach(function(r){
       var k=r.date||today(); var day=D[k]||(D[k]={rows:[],done:{}}); days[k]=1;
       var ex=day.rows.filter(function(x){ return x.id===r.id; })[0];
-      var o={id:r.id,commune:r.commune,door:r.door,nro:r.nro,zone:r.zone,flag:r.flag,chk:!!r.chk};
+      var o={id:r.id,commune:r.commune,door:r.door,nro:r.nro,zone:r.zone,flag:r.flag,chk:!!r.chk,lim:r.lim||''};
       if(ex){ for(var p in o) ex[p]=o[p]; } else { day.rows.push(o); added++; }
     });
     Object.keys(D).forEach(function(k){ D[k].rows.sort(function(a,b){ return a.id<b.id?-1:1; }); });
@@ -3741,9 +3751,9 @@ var PZ_MAP={"sermoyer":"1.1","arbigny":"1.1","saint benigne":"1.1","pont de vaux
     $('pzDays').innerHTML=keys.slice(-7).reverse().map(function(k){ var c=pzCount(D[k],sel); return '<button type="button" class="pzchip'+(k===pzView?' on':'')+'" data-day="'+k+'">'+pzDayLbl(k)+'<small>'+c[0]+'/'+c[1]+'</small></button>'; }).join('');
     var o=$('pzOut');
     if(!pzView){ o.innerHTML='<div class="pzhid">Aucune porte pour l’instant. Colle le mail ou envoie un screenshot dans « Ajouter les portes ».</div>'; $('pzHist').innerHTML=''; return; }
-    var day=D[pzView], tot=pzCount(day,sel), h='';
+    var day=D[pzView], tot=pzCount(day,sel), h='', nl=0; day.rows.forEach(function(r){ var q=pzD(day,r.id); if(q&&q.late&&(!sel.length||!r.zone||sel.indexOf(r.zone)>=0)) nl++; });
     var pct=tot[1]?Math.round(100*tot[0]/tot[1]):0;
-    h+='<div class="pzsum"><div class="g">'+tot[0]+'<small>fermée'+(tot[0]>1?'s':'')+'</small></div><div class="r">'+(tot[1]-tot[0])+'<small>à fermer</small></div></div><div class="pzbar"><i style="width:'+pct+'%"></i></div>';
+    h+='<div class="pzsum"><div class="g">'+tot[0]+'<small>fermée'+(tot[0]>1?'s':'')+(nl?' (dont '+nl+' en retard)':'')+'</small></div><div class="r">'+(tot[1]-tot[0])+'<small>à fermer</small></div></div><div class="pzbar"><i style="width:'+pct+'%"></i></div>';
     var hidden=0;
     PZ_ZONES.forEach(function(z){
       var all=day.rows.filter(function(r){ return r.zone===z; }); if(!all.length) return;
@@ -3764,10 +3774,13 @@ var PZ_MAP={"sermoyer":"1.1","arbigny":"1.1","saint benigne":"1.1","pont de vaux
     var c=0; list.forEach(function(r){ if(day.done[r.id]) c++; });
     var h='<div class="pzgrp"><div class="pzgh">'+(unk?'❓ ':'')+esc(z)+' <span class="n">'+c+'/'+list.length+'</span><button type="button" data-all="'+esc(z)+'">Copier les n°</button></div>';
     list.forEach(function(r){
-      var dn=day.done[r.id];
-      h+='<div class="pzr'+(dn?' dn':'')+'"><button type="button" class="pzt" data-id="'+r.id+'">'+r.id+'</button><div class="pzi"><b>'+esc(r.door)+'</b>'+
-         '<span>'+esc(pzTitle(String(r.commune).replace(/\s*\(.*$/,'')))+(dn?' · fermée '+esc(dn):'')+(r.nro?' · '+esc(r.nro):'')+(r.flag?' <span class="pzw">⚠️ zone à vérifier</span>':'')+(r.chk?' <span class="pzw">⚠️ n° à vérifier</span>':'')+(unk?' <span class="pzw">commune inconnue</span>':'')+'</span></div>'+
-         '<button type="button" class="pzck" data-ck="'+r.id+'" aria-label="Porte fermée">'+(dn?'✓':'')+'</button></div>';
+      var dd=pzD(day,r.id), dn=dd?dd.t:'', late=dd&&dd.late, lim=r.lim?pzLate(dd,r.lim):'';
+      h+='<div class="pzr'+(dd?' dn':'')+(late?' late':'')+'"><button type="button" class="pzt" data-id="'+r.id+'">'+r.id+'</button><div class="pzi"><b>'+esc(r.door)+'</b>'+
+         (r.lim?'<span class="pzlim">À fermer avant '+esc(r.lim)+'</span>':'')+
+         '<span>'+esc(pzTitle(String(r.commune).replace(/\s*\(.*$/,'')))+(dd&&!late?' · fermée '+esc(dn):'')+(r.nro?' · '+esc(r.nro):'')+(r.flag?' <span class="pzw">⚠️ zone à vérifier</span>':'')+(r.chk?' <span class="pzw">⚠️ n° à vérifier</span>':'')+(unk?' <span class="pzw">commune inconnue</span>':'')+'</span></div>'+
+         '<button type="button" class="pzlt" data-late="'+r.id+'" aria-label="Fermée en retard">⏰</button>'+
+         '<button type="button" class="pzck" data-ck="'+r.id+'" aria-label="Porte fermée">'+(dd?'✓':'')+'</button>'+
+         (late?'<div class="pzlate">⏰ Fermée en retard à <input type="time" value="'+esc(dn)+'" data-lt="'+r.id+'">'+(lim?'<span>'+lim+'</span>':'')+'</div>':'')+'</div>';
     });
     return h+'</div>';
   }
@@ -3819,14 +3832,16 @@ var PZ_MAP={"sermoyer":"1.1","arbigny":"1.1","saint benigne":"1.1","pont de vaux
   $('tabPortes').addEventListener('click',function(e){
     var hd=e.target.closest('.card>h2');
     if(hd){ var cd=hd.parentNode; cd.classList.toggle('vclosed'); var st={}; ['pzC1','pzC2','pzC3'].forEach(function(id){ st[id]=$(id).classList.contains('vclosed')?1:0; }); try{ localStorage.setItem(KEY_PZO,JSON.stringify(st)); }catch(x){} return; }
-    var c=e.target.closest('.pzchip[data-z]'), t=e.target.closest('.pzt'), a=e.target.closest('[data-all]'), k=e.target.closest('.pzck'), dy=e.target.closest('[data-day]'), dl=e.target.closest('#pzDel');
+    var c=e.target.closest('.pzchip[data-z]'), t=e.target.closest('.pzt'), a=e.target.closest('[data-all]'), k=e.target.closest('.pzck'), lt=e.target.closest('.pzlt'), dy=e.target.closest('[data-day]'), dl=e.target.closest('#pzDel');
     if(c){ var z=c.getAttribute('data-z'), s=pzSel(); if(z==='Tout') s=[]; else { var i=s.indexOf(z); if(i>=0) s.splice(i,1); else s.push(z); } pzSetSel(s); renderPortes(); }
     else if(dy){ pzView=dy.getAttribute('data-day'); if(dy.classList.contains('pzday')){ $('pzC2').classList.remove('vclosed'); } renderPortes(); }
-    else if(k){ var D=pzLoad(), id=k.getAttribute('data-ck'), day=D[pzView]; if(day){ if(day.done[id]) delete day.done[id]; else day.done[id]=pzNow(); pzSave(D); renderPortes(); } }
+    else if(k){ var D=pzLoad(), id=k.getAttribute('data-ck'), day=D[pzView]; if(day){ if(day.done[id]) delete day.done[id]; else day.done[id]={t:pzNow(),late:false}; pzSave(D); renderPortes(); } }
+    else if(lt){ var DL=pzLoad(), il=lt.getAttribute('data-late'), dl2=DL[pzView]; if(dl2){ var cur=pzD(dl2,il); if(cur&&cur.late) delete dl2.done[il]; else dl2.done[il]={t:cur?cur.t:pzNow(),late:true}; pzSave(DL); renderPortes(); } }
     else if(t){ copyText(t.getAttribute('data-id'),function(ok){ pzFlash(t,ok?'Copié ✓':'Copie impossible'); }); }
     else if(a){ var D2=pzLoad(), dd=D2[pzView]; if(!dd) return; var zz=a.getAttribute('data-all'); copyText(dd.rows.filter(function(r){ return zz==='Zone inconnue'?!r.zone:r.zone===zz; }).map(function(r){ return r.id; }).join('\n'),function(ok){ pzFlash(a,ok?'Copié ✓':'Erreur'); }); }
     else if(dl){ if(confirm('Supprimer toutes les portes du '+pzDayLbl(pzView)+' ?')){ var D3=pzLoad(); delete D3[pzView]; pzSave(D3); pzView=''; renderPortes(); } }
   });
+  $('tabPortes').addEventListener('change',function(e){ var i=e.target.closest('[data-lt]'); if(!i||!i.value) return; var D=pzLoad(), day=D[pzView], id=i.getAttribute('data-lt'); if(day&&day.done[id]){ day.done[id]={t:i.value,late:true}; pzSave(D); renderPortes(); } });
   try{ var _o=JSON.parse(localStorage.getItem(KEY_PZO)||'null'); if(_o) ['pzC1','pzC2','pzC3'].forEach(function(id){ $(id).classList.toggle('vclosed',!!_o[id]); }); }catch(e){}
 
   // ---------- Récaps ----------
