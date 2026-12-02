@@ -245,23 +245,46 @@
   .herotheme.on{background:rgba(255,255,255,.4)}
   .herocodes{right:62px}
   #tabPortes .card{border-left-color:var(--c-ast,var(--accent))}
-  #tabPortes .card h2::before{content:"🚪"}
+  #tabPortes .card>h2{cursor:pointer;margin-bottom:0;user-select:none;-webkit-tap-highlight-color:transparent}
+  #tabPortes .card>h2::after{content:"▾";margin-left:auto;font-size:16px;color:var(--muted);transition:transform .2s}
+  #tabPortes .card.vclosed>h2::after{transform:rotate(-90deg)}
+  #tabPortes .card:not(.vclosed)>h2{margin-bottom:14px}
+  #tabPortes .card.vclosed>.vbody{display:none}
+  #pzC1>h2::before{content:"📥"}#pzC2>h2::before{content:"🚪"}#pzC3>h2::before{content:"📅"}
   .pzchips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
   .pzchip{padding:8px 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--text);font-weight:700;font-size:14px}
   .pzchip.on{background:var(--accent);border-color:var(--accent);color:#fff}
-  #pzIn{width:100%;min-height:110px;box-sizing:border-box;font-size:13px}
+  .pzchip small{font-weight:600;opacity:.8;margin-left:4px}
+  #pzIn{width:100%;min-height:96px;box-sizing:border-box;font-size:13px}
+  .pzmsg{margin-top:8px;font-size:13px;color:var(--muted);min-height:18px}
+  .pzmsg.w{color:#b45309;font-weight:600}
+  .pzsum{display:flex;gap:10px;margin:4px 0 8px}
+  .pzsum>div{flex:1;border-radius:14px;padding:10px 8px;text-align:center;font-weight:800;font-size:22px;line-height:1.1}
+  .pzsum small{display:block;font-size:11.5px;font-weight:700;opacity:.85;margin-top:2px}
+  .pzsum .g{background:rgba(34,197,94,.14);color:#15803d}.pzsum .r{background:rgba(239,68,68,.12);color:#b91c1c}
+  .pzbar{height:8px;border-radius:99px;background:rgba(239,68,68,.25);overflow:hidden;margin-bottom:6px}.pzbar i{display:block;height:100%;background:#22c55e;transition:width .3s}
   .pzgrp{margin-top:14px}
-  .pzgh{display:flex;align-items:center;gap:8px;font-weight:800;font-size:16px;margin-bottom:6px}
+  .pzgh{display:flex;align-items:center;gap:8px;font-weight:800;font-size:16px;margin-bottom:4px}
   .pzgh .n{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent);border-radius:999px;padding:1px 9px;font-size:13px}
   .pzgh button{margin-left:auto;padding:5px 10px;font-size:12px}
-  .pzr{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
-  .pzt{flex:none;font-weight:800;font-size:16px;padding:8px 12px;border-radius:10px;border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent);color:var(--accent);font-variant-numeric:tabular-nums}
+  .pzr{display:flex;align-items:center;gap:10px;padding:10px 10px;margin:8px -2px;border-radius:16px;border:2px solid #ef4444;background:rgba(239,68,68,.07);box-shadow:0 0 0 3px rgba(239,68,68,.18),0 0 14px 3px rgba(239,68,68,.30);animation:pzGlowR 2.6s ease-in-out infinite}
+  .pzr.dn{border-color:#22c55e;background:rgba(34,197,94,.10);box-shadow:0 0 0 3px rgba(34,197,94,.25),0 0 18px 4px rgba(34,197,94,.45);animation:plGlow 2.4s ease-in-out infinite}
+  @keyframes pzGlowR{50%{box-shadow:0 0 0 3px rgba(239,68,68,.3),0 0 20px 5px rgba(239,68,68,.45)}}
+  @media(prefers-reduced-motion:reduce){.pzr,.pzr.dn{animation:none}}
+  .pzt{flex:none;font-weight:800;font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent);color:var(--accent);font-variant-numeric:tabular-nums}
   .pzt.ok{background:#16a34a;border-color:#16a34a;color:#fff}
   .pzi{min-width:0;flex:1}
   .pzi b{display:block;font-size:15px}
   .pzi span{display:block;font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
   .pzw{font-size:12px;color:#b45309;font-weight:700}
+  .pzck{flex:none;width:38px;height:38px;border-radius:11px;border:2px solid #ef4444;background:var(--card);color:#fff;font-size:22px;font-weight:800;display:grid;place-items:center;padding:0;-webkit-tap-highlight-color:transparent}
+  .pzr.dn .pzck{background:#16a34a;border-color:#16a34a}
   .pzhid{margin-top:12px;font-size:13px;color:var(--muted)}
+  .pzday{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+  .pzday b{flex:1}.pzday .pzdn{font-weight:800;color:#15803d}.pzday .pzdn.z{color:#b91c1c}
+  .pzdel{margin-top:10px;background:none;border:1px solid var(--line);color:var(--muted);font-size:12.5px;padding:6px 10px;border-radius:10px}
+
+  #pzIn{width:100%;min-height:110px;box-sizing:border-box;font-size:13px}
 
   #tabCodes .card{border-left-color:var(--c-dep)}
   #tabCodes .card h2::before{content:"🔑";background:color-mix(in srgb,var(--c-dep) 20%,transparent)}
@@ -1075,14 +1098,27 @@
 
 
   <div id="tabPortes" style="display:none">
-  <section class="card">
-    <h2>Portes astreinte</h2>
-    <div class="dpnote" style="margin-bottom:6px">Ma zone d'astreinte (rien de coché = toutes les zones) :</div>
+  <section class="card" id="pzC1">
+    <h2>Ajouter les portes</h2>
+    <div class="vbody">
+    <textarea id="pzIn" placeholder="Colle le texte du mail ici (ID ticket, commune, objet…)" autocomplete="off"></textarea>
+    <div class="dpbtns" style="margin-top:8px"><button type="button" id="pzPaste">📥 Coller</button><button type="button" id="pzShot">📷 Screenshot</button></div>
+    <input type="file" id="pzFile" accept="image/*" style="display:none">
+    <div class="pzmsg" id="pzMsg"></div>
+    </div>
+  </section>
+  <section class="card" id="pzC2">
+    <h2>Portes du jour</h2>
+    <div class="vbody">
+    <div class="dpnote" style="margin-bottom:6px">Ma zone d'astreinte (rien de coché = toutes) :</div>
     <div class="pzchips" id="pzChips"></div>
-    <label for="pzIn" style="font-weight:700;font-size:14px">Colle ici le mail des portes</label>
-    <textarea id="pzIn" placeholder="Colle le tableau du mail (ID ticket, commune, objet…)" autocomplete="off"></textarea>
-    <div class="dpbtns" style="margin-top:8px"><button type="button" id="pzPaste">📥 Coller</button><button type="button" id="pzClear">🗑️ Effacer</button></div>
+    <div class="pzchips" id="pzDays"></div>
     <div id="pzOut"></div>
+    </div>
+  </section>
+  <section class="card vclosed" id="pzC3">
+    <h2>Historique</h2>
+    <div class="vbody"><div id="pzHist"></div></div>
   </section>
   </div>
 
@@ -3634,68 +3670,164 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
   $('tabBtnVeh').addEventListener('click',function(){ showTab('veh'); });
 
 var PZ_MAP={"sermoyer":"1.1","arbigny":"1.1","saint benigne":"1.1","pont de vaux":"1.1","reyssouze":"1.1","boz":"1.1","ozan":"1.1","gorrevod":"1.1","asnieres sur saone":"1.1","manziat":"1.1","vesines":"1.1","feillens":"1.1","replonges":"1.1","saint laurent sur saone":"1.1","bage le chatel":"1.1","bage la ville":"1.1","saint andre de bage":"1.1","crottet":"1.1","grieges":"1.1","pont de veyle":"1.1","saint jean sur veyle":"1.1","saint cyr sur menthon":"1.1","saint genis sur menthon":"1.1","confrancon":"1.1","curtafond":"1.1","saint martin le chatel":"1.1","saint didier d aussiat":"1.1","saint sulpice":"1.1","dommartin":"1.1","chevroux":"1.1","boissey":"1.1","berezia":"1.1","jayat":"1.1","marsonnas":"1.1","montrevel en bresse":"1.1","malafretaz":"1.1","cras sur reyssouze":"1.1","attignat":"1.1","foissiat":"1.1","etrez":"1.1","marboz":"1.1","beny":"1.1","pirajoux":"1.1","salavre":"1.1","villemotier":"1.1","verjon":"1.1","courmangoux":"1.1","pressiat":"1.1","treffort cuisiat":"1.1","viriat":"1.1","saint etienne du bois":"1.1","meillonnas":"1.1","coligny":"1.1","domsure":"1.1","beaupont":"1.1","cormoz":"1.1","lescheroux":"1.1","saint nizier le bouchoux":"1.1","curciat dongalon":"1.1","vernoux":"1.1","vescours":"1.1","saint trivier de courtes":"1.1","courtes":"1.1","chavannes sur reyssouze":"1.1","servignat":"1.1","mantenay montlin":"1.1","saint jean sur reyssouze":"1.1","saint etienne sur reyssouze":"1.1","saint julien sur reyssouze":"1.1","cormoranche sur saone":"1.1","garnerans":"1.1","bey":"1.1","cruzilles les mepillat":"1.1","laiz":"1.1","biziat":"1.1","perrex":"1.1","mezeriat":"1.1","vonnas":"1.1","saint andre d huiriat":"1.1","saint julien sur veyle":"1.1","illiat":"1.1","saint didier sur chalaronne":"1.1","thoissey":"1.1","sulignat":"1.1","chaveyriat":"1.1","chanoz chatenay":"1.1","neuville les dames":"1.1","condeissiat":"1.1","montracol":"1.1","saint remy":"1.1","saint andre sur vieux jonc":"1.1","servas":"1.1","buellas":"1.1","saint denis les bourg":"1.1","polliat":"1.1","montcet":"1.1","vandeins":"1.1","l abergement clemenciat":"1.1","saint etienne sur chalaronne":"1.1","dompierre sur chalaronne":"1.1","chatillon sur chalaronne":"1.1","romans":"1.1","saint andre le bouchoux":"1.1","saint paul de varax":"1.1","saint georges sur renon":"1.1","saint germain sur renon":"1.1","bourg en bresse":"1.1","peronnas":"1.1","lent":"1.1","certines":"1.1","jasseron":"1.1","montagnat":"1.1","saint just":"1.1","journans":"1.1","tossiat":"1.1","dompierre sur veyle":"1.1","pouillat":"1.2","germagnat":"1.2","chavannes sur suran":"1.2","corveissiat":"1.2","dortan":"1.2","arbent":"1.2","veyziat":"1.2","samognat":"1.2","oyonnax":"1.2","geovreisset":"1.2","bellignat":"1.2","matafelon granges":"1.2","martignat":"1.2","groissiat":"1.2","apremont":"1.2","izernore":"1.2","charix":"1.2","plagne":"1.2","lalleyriat":"1.2","le poizat":"1.2","les neyrolles":"1.2","nantua":"1.2","port":"1.2","brion":"1.2","montreal la cluse":"1.2","geovressiat":"1.2","nurieux volognat":"1.2","sonthonnax la montagne":"1.2","saint martin du fresne":"1.2","maillat":"1.2","chevillard":"1.2","condamine":"1.2","vieu d izenave":"1.2","labalme":"1.2","outriaz":"1.2","lantenay":"1.2","corcelles":"1.2","champdor":"1.2","izenave":"1.2","cerdon":"1.2","merignat":"1.2","poncin":"1.2","saint alban":"1.2","challes la montagne":"1.2","serrieres sur ain":"1.2","ceignes":"1.2","peyriat":"1.2","leyssard":"1.2","hautecourt romaneche":"1.2","villereversure":"1.2","ramasse":"1.2","drom":"1.2","simandre sur suran":"1.2","grand corent":"1.2","cize":"1.2","bolozon":"1.2","bohas meyriat rignat":"1.2","bohas":"1.2","meyriat":"1.2","rignat":"1.2","revonnas":"1.2","ceyzeriat":"1.2","echallon":"1.2","le grand abergement":"1.2","le petit abergement":"1.2","gex":"PDG","divonne les bains":"PDG","vesancy":"PDG","grilly":"PDG","cessy":"PDG","sauverny":"PDG","versonnex":"PDG","segny":"PDG","chevry":"PDG","ornex":"PDG","prevessin moens":"PDG","saint genis pouilly":"PDG","ferney voltaire":"PDG","echenevex":"PDG","crozet":"PDG","mijoux":"PDG","lelex":"PDG","sergy":"PDG","thoiry":"PDG","chezery forens":"PDG","belleydoux":"PDG","giron":"PDG","champfromier":"PDG","saint jean de gonville":"PDG","peron":"PDG","challex":"PDG","farges":"PDG","pougny":"PDG","collonges":"PDG","leaz":"PDG","confort":"PDG","lancrans":"PDG","bellegarde sur valserine":"PDG","chatillon en michaille":"PDG","valserhone":"PDG","montanges":"PDG","saint germain de joux":"PDG","villes":"PDG","billiat":"PDG","mogneneins":"2.1","peyzieux sur saone":"2.1","genouilleux":"2.1","valeins":"2.1","baneins":"2.1","guereins":"2.1","montceaux":"2.1","chaneins":"2.1","montmerle sur saone":"2.1","amareins francheleins cesseins":"2.1","amareins":"2.1","francheleins":"2.1","cesseins":"2.1","lurcy":"2.1","messimy sur saone":"2.1","chaleins":"2.1","villeneuve":"2.1","fareins":"2.1","savigneux":"2.1","sainte olive":"2.1","relevant":"2.1","sandrans":"2.1","la chapelle du chatelard":"2.1","marlieux":"2.1","saint nizier le desert":"2.1","le plantay":"2.1","chalamont":"2.1","bouligneux":"2.1","villars les dombes":"2.1","versailleux":"2.1","lapeyrouse":"2.1","amberieux en dombes":"2.1","saint trivier sur moignans":"2.1","beauregard":"2.1","frans":"2.1","ars sur formans":"2.1","mizerieux":"2.1","jassans riottier":"2.1","sainte euphemie":"2.1","rance":"2.1","toussieux":"2.1","saint didier de formans":"2.1","saint bernard":"2.1","trevoux":"2.1","reyrieux":"2.1","saint jean de thurigneux":"2.1","monthieux":"2.1","saint marcel en dombes":"2.1","birieux":"2.1","joyeux":"2.1","le montellier":"2.1","saint andre de corcy":"2.1","civrieux":"2.1","parcieux":"2.1","massieux":"2.1","mionnay":"2.1","tramoyes":"2.1","miribel":"2.1","saint maurice de beynost":"2.1","neyron":"2.1","chatenay":"2.1","villette sur ain":"2.2","villette":"2.2","priay":"2.2","varambon":"2.2","druillat":"2.2","pont d ain":"2.2","saint martin du mont":"2.2","neuville sur ain":"2.2","la trancliere":"2.2","jujurieux":"2.2","boyeux saint jerome":"2.2","corlier":"2.2","aranc":"2.2","arandas":"2.2","ambronay":"2.2","saint jean le vieux":"2.2","l abergement de varey":"2.2","nivollet montgriffon":"2.2","douvres":"2.2","chatillon la palud":"2.2","chateau gaillard":"2.2","crans":"2.2","saint maurice de remens":"2.2","saint denis en bugey":"2.2","ambutrix":"2.2","bettant":"2.2","vaux en bugey":"2.2","amberieu en bugey":"2.2","saint rambert en bugey":"2.2","oncieu":"2.2","evosges":"2.2","chaley":"2.2","tenay":"2.2","argis":"2.2","torcieu":"2.2","cleyzieu":"2.2","conand":"2.2","souclin":"2.2","sault brenaz":"2.2","villebois":"2.2","saint sorlin en bugey":"2.2","lagnieu":"2.2","leyment":"2.2","villieu loyes mollon":"2.2","chazey sur ain":"2.2","meximieux":"2.2","sainte julie":"2.2","charnoz sur ain":"2.2","blyes":"2.2","saint jean de niost":"2.2","saint maurice de gourdans":"2.2","saint vulbas":"2.2","loyettes":"2.2","perouges":"2.2","bourg saint christophe":"2.2","rignieux le franc":"2.2","saint eloi":"2.2","montluel":"2.2","beynost":"2.2","la boisse":"2.2","dagneux":"2.2","bressolles":"2.2","pizay":"2.2","sainte croix":"2.2","faramans":"2.2","beligneux":"2.2","balan":"2.2","thil":"2.2","nievroz":"2.2","hauteville lompnes":"Belley","ruffieu":"Belley","hotonnes":"Belley","chanay":"Belley","songieu":"Belley","corbonod":"Belley","seyssel":"Belley","anglefort":"Belley","culoz":"Belley","beon":"Belley","talissieu":"Belley","artemare":"Belley","vongnes":"Belley","cuzieu":"Belley","ceyzerieu":"Belley","flaxieu":"Belley","lavours":"Belley","pollieu":"Belley","cressin rochefort":"Belley","massignieu de rives":"Belley","parves et nattages":"Belley","parves":"Belley","nattages":"Belley","virignin":"Belley","brens":"Belley","peyrieu":"Belley","murs et gelignieux":"Belley","belley":"Belley","magnieu":"Belley","saint champ":"Belley","chazey bons":"Belley","marignieu":"Belley","bregnier cordon":"Belley","izieu":"Belley","premeyzel":"Belley","saint benoit":"Belley","saint boys":"Belley","arbignieu":"Belley","conzieu":"Belley","colomieu":"Belley","groslee saint benoit":"Belley","groslee":"Belley","saint germain les paroisses":"Belley","marchamp":"Belley","briord":"Belley","seillonnaz":"Belley","lhuis":"Belley","innimond":"Belley","lompnaz":"Belley","montagneux":"Belley","serrieres de briord":"Belley","benonces":"Belley","ordonnaz":"Belley","cheignieu la balme":"Belley","pugieu":"Belley","contrevoz":"Belley","andert et condon":"Belley","armix":"Belley","rossillon":"Belley","la burbanche":"Belley","premillieu":"Belley","hostias":"Belley","thezillieu":"Belley","belmont luthezieu":"Belley","virieu le grand":"Belley","virieu le petit":"Belley","vieu":"Belley","chavornay":"Belley","champagne en valromey":"Belley","lochieu":"Belley","brenaz":"Belley","lompnieu":"Belley","sutrieu":"Belley","cormaranche en bugey":"Belley","saint martin de bavel":"Belley","lhopital":"Belley","surjoux lhopital":"Belley","surjoux":"Belley","injoux genissiat":"Belley","arviere en valromey":"Belley","bellegarde":"PDG"};var PZ_FLAG=["belleydoux","beynost","billiat","boyeux saint jerome","ceyzeriat","chaley","champdor","chatillon la palud","chavannes sur suran","corlier","dompierre sur veyle","echallon","evosges","giron","hauteville lompnes","hostias","journans","jujurieux","la trancliere","le grand abergement","le petit abergement","merignat","montagnat","poncin","pouillat","revonnas","romans","saint georges sur renon","saint germain sur renon","saint just","saint maurice de beynost","saint paul de varax","serrieres de briord","thoissey","tossiat","villebois","villes","villette sur ain"];
+
   // ---------- Portes astreinte ----------
-  var PZ_ZONES=['1.1','1.2','PDG','2.1','2.2','Belley'], KEY_PZ='hs_portes_v1', KEY_PZZ='hs_pzzones_v1';
+  var PZ_ZONES=['1.1','1.2','PDG','2.1','2.2','Belley'], KEY_PZD='hs_pzdays_v1', KEY_PZZ='hs_pzzones_v1', KEY_PZO='hs_pzopen_v1';
+  var pzView='';
+  function pzLoad(){ try{ return JSON.parse(localStorage.getItem(KEY_PZD)||'{}')||{}; }catch(e){ return {}; } }
+  function pzSave(d){ try{ localStorage.setItem(KEY_PZD,JSON.stringify(d)); }catch(e){} }
   function pzNorm(s){ s=String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[’'\-]/g,' ').replace(/\bste\b/g,'sainte').replace(/\bst\b/g,'saint'); return s.replace(/\s+/g,' ').trim(); }
   function pzZone(commune){
-    var c=String(commune), inner=[], main=c.replace(/\(([^)]*)\)/g,function(_,x){ inner.push(x); return ' '; });
+    var inner=[], main=String(commune).replace(/\(([^)]*)\)/g,function(_,x){ inner.push(x); return ' '; });
     var cand=[main].concat(inner);
     for(var i=0;i<cand.length;i++){ var k=pzNorm(cand[i]); if(PZ_MAP[k]) return {z:PZ_MAP[k],f:PZ_FLAG.indexOf(k)>=0}; }
-    var words=inner.length?inner[0].split(/\s{2,}|,/):[]; 
+    for(var j=0;j<cand.length;j++){ var q=pzNorm(cand[j]); if(q.length<6) continue; for(var key in PZ_MAP){ if(Math.abs(key.length-q.length)<=1&&pzLev1(q,key)) return {z:PZ_MAP[key],f:true}; } }
     return null;
   }
+  function pzLev1(a,b){
+    if(a===b) return true; var i=0,j=0,d=0;
+    while(i<a.length&&j<b.length){ if(a[i]===b[j]){ i++; j++; continue; } if(++d>1) return false; if(a.length===b.length){ i++; j++; } else if(a.length>b.length) i++; else j++; }
+    return d+(a.length-i)+(b.length-j)<=1;
+  }
   function pzTitle(s){ return s.toLowerCase().replace(/(^|[\s\-'])([a-zà-ÿ])/g,function(_,a,b){ return a+b.toUpperCase(); }); }
-  function pzParse(txt){
-    var out=[], seen={}, re=/(\d{5,7})[\s\t]+([^\n\t]*?)[\s\t]+\d+:GTC_([A-Za-z0-9]+)_(\d+)_(\d+)([^\n]*)/g, m;
+  function pzParse(txt,dups){
+    var out=[], seen={}, re=/(\d{5,7})[ \t]+(\S[^\n\t]*?)[ \t]+\d{1,7}[ \t]*[:;.][ \t]*GTC[_ ]([A-Za-z0-9]+)[_ ](\d+)[_ ](\d+)([^\n]*)/g, m;
     while((m=re.exec(txt))){
-      if(seen[m[1]]) continue; seen[m[1]]=1;
-      var nro=(m[6].match(/NRO_\d+_\d+/)||[''])[0], zr=pzZone(m[2]);
-      out.push({id:m[1],commune:m[2].trim(),door:m[3]+'-'+m[4]+'-'+m[5],nro:nro,zone:zr?zr.z:'',flag:zr?zr.f:false});
+      if(!dups){ if(seen[m[1]]) continue; seen[m[1]]=1; }
+      var rest=m[6], nro=(rest.match(/NRO[_ ]?(\d+)[_ ](\d+)/)||[]), dt=(rest.match(/(20\d\d-\d\d-\d\d)/)||[])[1]||'';
+      var zr=pzZone(m[2]);
+      out.push({id:m[1],commune:m[2].replace(/^[|.\s]+/,'').trim(),door:m[3]+'-'+m[4]+'-'+m[5],nro:nro[1]?'NRO_'+nro[1]+'_'+nro[2]:'',date:dt,zone:zr?zr.z:'',flag:zr?zr.f:false});
     }
     return out;
   }
+  // corrige les n° de ticket mal lus par l'OCR (suite 221856, 221857…)
+  function pzFixSeq(rows){
+    var fixed=[], ids=rows.map(function(r){ return parseInt(r.id,10); }), n=rows.length;
+    function ham(x,y){ if(x.length!==y.length) return 9; var d=0; for(var j=0;j<x.length;j++) if(x[j]!==y[j]) d++; return d; }
+    var out=ids.slice();
+    for(var i=0;i<n;i++){
+      var votes={}; for(var j=Math.max(0,i-4);j<=Math.min(n-1,i+4);j++){ if(j===i) continue; var c=ids[j]+(i-j); votes[c]=(votes[c]||0)+1; }
+      var best=null,bv=0; for(var k in votes) if(votes[k]>bv){ bv=votes[k]; best=k; }
+      var own=votes[ids[i]]||0;
+      if(best!==null&&bv>=2&&bv>own&&String(best)!==rows[i].id){ if(ham(String(best),rows[i].id)===1){ out[i]=+best; } else rows[i].chk=true; }
+    }
+    out.forEach(function(v,i){ if(String(v)!==rows[i].id){ fixed.push(rows[i].id+' → '+v); rows[i].id=String(v); } });
+    var seen={}, uniq=[]; rows.forEach(function(r){ if(!seen[r.id]){ seen[r.id]=1; uniq.push(r); } }); rows.length=0; uniq.forEach(function(r){ rows.push(r); });
+    return fixed;
+  }
+  function pzNow(){ var d=new Date(); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
+  function pzImport(rows){
+    var D=pzLoad(), added=0, days={};
+    rows.forEach(function(r){
+      var k=r.date||today(); var day=D[k]||(D[k]={rows:[],done:{}}); days[k]=1;
+      var ex=day.rows.filter(function(x){ return x.id===r.id; })[0];
+      var o={id:r.id,commune:r.commune,door:r.door,nro:r.nro,zone:r.zone,flag:r.flag,chk:!!r.chk};
+      if(ex){ for(var p in o) ex[p]=o[p]; } else { day.rows.push(o); added++; }
+    });
+    Object.keys(D).forEach(function(k){ D[k].rows.sort(function(a,b){ return a.id<b.id?-1:1; }); });
+    pzSave(D); var ks=Object.keys(days).sort(); if(ks.length) pzView=ks[ks.length-1];
+    return {added:added,days:ks};
+  }
   function pzSel(){ try{ return JSON.parse(localStorage.getItem(KEY_PZZ)||'[]'); }catch(e){ return []; } }
   function pzSetSel(a){ try{ localStorage.setItem(KEY_PZZ,JSON.stringify(a)); }catch(e){} }
-  function pzToast(btn,t){ var o=btn.getAttribute('data-o')||btn.textContent; btn.setAttribute('data-o',o); btn.textContent=t; btn.classList.add('ok'); clearTimeout(btn._t); btn._t=setTimeout(function(){ btn.textContent=o; btn.classList.remove('ok'); },1200); }
+  function pzFlash(btn,t){ var o=btn.getAttribute('data-o')||btn.textContent; btn.setAttribute('data-o',o); btn.textContent=t; btn.classList.add('ok'); clearTimeout(btn._t); btn._t=setTimeout(function(){ btn.textContent=o; btn.classList.remove('ok'); },1200); }
+  function pzDayLbl(k){ var p=k.split('-'), d=new Date(+p[0],+p[1]-1,+p[2]); return ['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'][d.getDay()]+' '+(+p[2])+' '+['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'][+p[1]-1]; }
+  function pzMsg(t,w){ var m=$('pzMsg'); m.textContent=t; m.className='pzmsg'+(w?' w':''); }
+  function pzCount(day,sel){ var n=0,c=0; day.rows.forEach(function(r){ if(sel.length&&r.zone&&sel.indexOf(r.zone)<0) return; n++; if(day.done[r.id]) c++; }); return [c,n]; }
   function renderPortes(){
-    var sel=pzSel(), box=$('pzChips');
-    box.innerHTML=['Tout'].concat(PZ_ZONES).map(function(z){ var on=z==='Tout'?!sel.length:sel.indexOf(z)>=0; return '<button type="button" class="pzchip'+(on?' on':'')+'" data-z="'+z+'">'+(z==='Tout'?'Toutes':z)+'</button>'; }).join('');
-    var txt=$('pzIn').value, rows=pzParse(txt), o=$('pzOut');
-    if(!txt.trim()){ o.innerHTML='<div class="pzhid">Colle le mail pour voir les portes triées par zone.</div>'; return; }
-    if(!rows.length){ o.innerHTML='<div class="pzhid">Je ne trouve aucune porte dans ce texte (il me faut l’ID ticket, la commune et l’objet du type 12345:GTC_Ville_01_01).</div>'; return; }
-    var show=function(r){ return !sel.length||!r.zone||sel.indexOf(r.zone)>=0; };
-    var h='', hidden=0;
+    var D=pzLoad(), sel=pzSel(), keys=Object.keys(D).sort();
+    if(!pzView||!D[pzView]) pzView=keys.length?keys[keys.length-1]:'';
+    $('pzChips').innerHTML=['Tout'].concat(PZ_ZONES).map(function(z){ var on=z==='Tout'?!sel.length:sel.indexOf(z)>=0; return '<button type="button" class="pzchip'+(on?' on':'')+'" data-z="'+z+'">'+(z==='Tout'?'Toutes':z)+'</button>'; }).join('');
+    $('pzDays').innerHTML=keys.slice(-7).reverse().map(function(k){ var c=pzCount(D[k],sel); return '<button type="button" class="pzchip'+(k===pzView?' on':'')+'" data-day="'+k+'">'+pzDayLbl(k)+'<small>'+c[0]+'/'+c[1]+'</small></button>'; }).join('');
+    var o=$('pzOut');
+    if(!pzView){ o.innerHTML='<div class="pzhid">Aucune porte pour l’instant. Colle le mail ou envoie un screenshot dans « Ajouter les portes ».</div>'; $('pzHist').innerHTML=''; return; }
+    var day=D[pzView], tot=pzCount(day,sel), h='';
+    var pct=tot[1]?Math.round(100*tot[0]/tot[1]):0;
+    h+='<div class="pzsum"><div class="g">'+tot[0]+'<small>fermée'+(tot[0]>1?'s':'')+'</small></div><div class="r">'+(tot[1]-tot[0])+'<small>à fermer</small></div></div><div class="pzbar"><i style="width:'+pct+'%"></i></div>';
+    var hidden=0;
     PZ_ZONES.forEach(function(z){
-      var all=rows.filter(function(r){ return r.zone===z; }); if(!all.length) return;
+      var all=day.rows.filter(function(r){ return r.zone===z; }); if(!all.length) return;
       if(sel.length&&sel.indexOf(z)<0){ hidden+=all.length; return; }
-      h+=pzGroup(z,all);
+      h+=pzGroup(z,all,day);
     });
-    var unk=rows.filter(function(r){ return !r.zone; });
-    if(unk.length) h+=pzGroup('Zone inconnue',unk,true);
+    var unk=day.rows.filter(function(r){ return !r.zone; });
+    if(unk.length) h+=pzGroup('Zone inconnue',unk,day,true);
     if(hidden) h+='<div class="pzhid">'+hidden+' porte'+(hidden>1?'s':'')+' dans les autres zones (masquée'+(hidden>1?'s':'')+').</div>';
-    h='<div class="pzhid" style="margin-top:4px">'+rows.length+' portes dans le mail.</div>'+h;
+    h+='<button type="button" class="pzdel" id="pzDel">Supprimer ce jour</button>';
     o.innerHTML=h;
+    // historique
+    var hs='', tc=0, ym=today().slice(0,7), mc=0;
+    keys.slice().reverse().forEach(function(k){ var c=pzCount(D[k],sel); if(k.slice(0,7)===ym) mc+=c[0]; hs+='<div class="pzday" data-day="'+k+'"><b>'+pzDayLbl(k)+'</b><span class="pzdn'+(c[0]?'':' z')+'">'+c[0]+' / '+c[1]+' fermées</span></div>'; });
+    $('pzHist').innerHTML='<div class="pzsum"><div class="g">'+mc+'<small>fermées ce mois'+(sel.length?' ('+sel.join(', ')+')':'')+'</small></div></div>'+hs;
   }
-  function pzGroup(z,list,unk){
-    var h='<div class="pzgrp"><div class="pzgh">'+(unk?'❓ ':'')+esc(z)+' <span class="n">'+list.length+'</span><button type="button" data-all="'+esc(z)+'">Copier les n°</button></div>';
+  function pzGroup(z,list,day,unk){
+    var c=0; list.forEach(function(r){ if(day.done[r.id]) c++; });
+    var h='<div class="pzgrp"><div class="pzgh">'+(unk?'❓ ':'')+esc(z)+' <span class="n">'+c+'/'+list.length+'</span><button type="button" data-all="'+esc(z)+'">Copier les n°</button></div>';
     list.forEach(function(r){
-      h+='<div class="pzr"><button type="button" class="pzt" data-id="'+r.id+'">'+r.id+'</button><div class="pzi"><b>'+esc(r.door)+'</b>'+
-         '<span>'+esc(pzTitle(r.commune.replace(/\s*\(.*$/,'')))+(r.nro?' · '+esc(r.nro):'')+(r.flag?' <span class="pzw">⚠️ zone à vérifier</span>':'')+(unk?' <span class="pzw">commune inconnue : '+esc(r.commune)+'</span>':'')+'</span></div></div>';
+      var dn=day.done[r.id];
+      h+='<div class="pzr'+(dn?' dn':'')+'"><button type="button" class="pzt" data-id="'+r.id+'">'+r.id+'</button><div class="pzi"><b>'+esc(r.door)+'</b>'+
+         '<span>'+esc(pzTitle(String(r.commune).replace(/\s*\(.*$/,'')))+(dn?' · fermée '+esc(dn):'')+(r.nro?' · '+esc(r.nro):'')+(r.flag?' <span class="pzw">⚠️ zone à vérifier</span>':'')+(r.chk?' <span class="pzw">⚠️ n° à vérifier</span>':'')+(unk?' <span class="pzw">commune inconnue</span>':'')+'</span></div>'+
+         '<button type="button" class="pzck" data-ck="'+r.id+'" aria-label="Porte fermée">'+(dn?'✓':'')+'</button></div>';
     });
     return h+'</div>';
   }
-  $('pzIn').addEventListener('input',function(){ try{ localStorage.setItem(KEY_PZ,$('pzIn').value); }catch(e){} renderPortes(); });
-  $('pzClear').addEventListener('click',function(){ $('pzIn').value=''; try{ localStorage.removeItem(KEY_PZ); }catch(e){} renderPortes(); });
+  function pzDoText(txt,fromOcr){
+    var rows=pzParse(txt,fromOcr);
+    if(!rows.length){ pzMsg('Je ne trouve aucune porte (il me faut l’ID ticket, la commune et l’objet 12345:GTC_Ville_01_01).',true); return; }
+    var fx=fromOcr?pzFixSeq(rows):[];
+    var r=pzImport(rows);
+    var m=rows.length+' porte'+(rows.length>1?'s':'')+' lue'+(rows.length>1?'s':'')+' · '+r.added+' ajoutée'+(r.added>1?'s':'')+' au '+(r.days.length?pzDayLbl(r.days[r.days.length-1]):'');
+    if(fx.length) m+='. N° corrigés d’après la suite : '+fx.join(', ')+'.';
+    if(fromOcr) m+=' Lecture par photo : vérifie les n°.';
+    pzMsg(m,fromOcr); $('pzIn').value=''; renderPortes();
+  }
+  var pzTimer;
+  $('pzIn').addEventListener('input',function(){ clearTimeout(pzTimer); pzTimer=setTimeout(function(){ if($('pzIn').value.trim()) pzDoText($('pzIn').value,false); },500); });
   $('pzPaste').addEventListener('click',function(){
-    var b=this; if(navigator.clipboard&&navigator.clipboard.readText){ navigator.clipboard.readText().then(function(t){ $('pzIn').value=t; try{ localStorage.setItem(KEY_PZ,t); }catch(e){} renderPortes(); },function(){ pzToast(b,'Colle à la main'); $('pzIn').focus(); }); } else { pzToast(b,'Colle à la main'); $('pzIn').focus(); }
+    var b=this; if(navigator.clipboard&&navigator.clipboard.readText){ navigator.clipboard.readText().then(function(t){ pzDoText(t,false); },function(){ pzFlash(b,'Colle à la main'); $('pzIn').focus(); }); } else { pzFlash(b,'Colle à la main'); $('pzIn').focus(); }
   });
+  // ----- OCR screenshot (Tesseract.js chargé à la demande)
+  var pzOcrLib=null;
+  function pzLoadOcr(cb,err){
+    if(window.Tesseract) return cb();
+    var s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js'; s.onload=cb; s.onerror=function(){ err('Impossible de charger la lecture de photo (pas de connexion ?).'); }; document.head.appendChild(s);
+  }
+  function pzPrep(file,cb){
+    var img=new Image(), url=URL.createObjectURL(file);
+    img.onload=function(){
+      var sc=Math.min(2,Math.max(1,2600/img.width)), w=Math.round(img.width*sc), hh=Math.round(img.height*sc), cv=document.createElement('canvas'); cv.width=w; cv.height=hh;
+      var cx=cv.getContext('2d'); cx.drawImage(img,0,0,w,hh); var d=cx.getImageData(0,0,w,hh), p=d.data, sum=0, i;
+      for(i=0;i<p.length;i+=4){ p[i]=p[i+1]=p[i+2]=(p[i]*.3+p[i+1]*.59+p[i+2]*.11); sum+=p[i]; }
+      var inv=(sum/(p.length/4))<128;
+      for(i=0;i<p.length;i+=4){ p[i]=p[i+1]=p[i+2]=inv?255-p[i]:p[i]; }
+      cx.putImageData(d,0,0); URL.revokeObjectURL(url); cv.toBlob(function(b){ cb(b); },'image/png');
+    };
+    img.onerror=function(){ pzMsg('Image illisible.',true); }; img.src=url;
+  }
+  $('pzShot').addEventListener('click',function(){ $('pzFile').value=''; $('pzFile').click(); });
+  $('pzFile').addEventListener('change',function(){
+    var f=this.files&&this.files[0]; if(!f) return;
+    pzMsg('Chargement de la lecture de photo…');
+    pzLoadOcr(function(){
+      pzPrep(f,function(blob){
+        pzMsg('Lecture du screenshot… 0 %');
+        window.Tesseract.recognize(blob,'eng',{logger:function(m){ if(m.status==='recognizing text') pzMsg('Lecture du screenshot… '+Math.round(m.progress*100)+' %'); }}).then(function(r){ pzDoText(r.data.text,true); },function(e){ pzMsg('Lecture impossible ('+(e&&e.message?e.message:e)+').',true); });
+      });
+    },function(t){ pzMsg(t,true); });
+  });
+  // ----- clics
   $('tabPortes').addEventListener('click',function(e){
-    var c=e.target.closest('.pzchip'), t=e.target.closest('.pzt'), a=e.target.closest('[data-all]');
+    var hd=e.target.closest('.card>h2');
+    if(hd){ var cd=hd.parentNode; cd.classList.toggle('vclosed'); var st={}; ['pzC1','pzC2','pzC3'].forEach(function(id){ st[id]=$(id).classList.contains('vclosed')?1:0; }); try{ localStorage.setItem(KEY_PZO,JSON.stringify(st)); }catch(x){} return; }
+    var c=e.target.closest('.pzchip[data-z]'), t=e.target.closest('.pzt'), a=e.target.closest('[data-all]'), k=e.target.closest('.pzck'), dy=e.target.closest('[data-day]'), dl=e.target.closest('#pzDel');
     if(c){ var z=c.getAttribute('data-z'), s=pzSel(); if(z==='Tout') s=[]; else { var i=s.indexOf(z); if(i>=0) s.splice(i,1); else s.push(z); } pzSetSel(s); renderPortes(); }
-    else if(t){ copyText(t.getAttribute('data-id'),function(ok){ pzToast(t,ok?'Copié ✓':'Copie impossible'); }); }
-    else if(a){ var zz=a.getAttribute('data-all'), rows=pzParse($('pzIn').value).filter(function(r){ return zz==='Zone inconnue'?!r.zone:r.zone===zz; }); copyText(rows.map(function(r){ return r.id; }).join('\n'),function(ok){ pzToast(a,ok?'Copié ✓':'Erreur'); }); }
+    else if(dy){ pzView=dy.getAttribute('data-day'); if(dy.classList.contains('pzday')){ $('pzC2').classList.remove('vclosed'); } renderPortes(); }
+    else if(k){ var D=pzLoad(), id=k.getAttribute('data-ck'), day=D[pzView]; if(day){ if(day.done[id]) delete day.done[id]; else day.done[id]=pzNow(); pzSave(D); renderPortes(); } }
+    else if(t){ copyText(t.getAttribute('data-id'),function(ok){ pzFlash(t,ok?'Copié ✓':'Copie impossible'); }); }
+    else if(a){ var D2=pzLoad(), dd=D2[pzView]; if(!dd) return; var zz=a.getAttribute('data-all'); copyText(dd.rows.filter(function(r){ return zz==='Zone inconnue'?!r.zone:r.zone===zz; }).map(function(r){ return r.id; }).join('\n'),function(ok){ pzFlash(a,ok?'Copié ✓':'Erreur'); }); }
+    else if(dl){ if(confirm('Supprimer toutes les portes du '+pzDayLbl(pzView)+' ?')){ var D3=pzLoad(); delete D3[pzView]; pzSave(D3); pzView=''; renderPortes(); } }
   });
-  try{ var _pz=localStorage.getItem(KEY_PZ); if(_pz) $('pzIn').value=_pz; }catch(e){}
+  try{ var _o=JSON.parse(localStorage.getItem(KEY_PZO)||'null'); if(_o) ['pzC1','pzC2','pzC3'].forEach(function(id){ $(id).classList.toggle('vclosed',!!_o[id]); }); }catch(e){}
 
   // ---------- Récaps ----------
   function esc(x){ return String(x).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
