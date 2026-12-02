@@ -3689,6 +3689,9 @@ var PZ_MAP={"sermoyer":"1.1","arbigny":"1.1","saint benigne":"1.1","pont de vaux
     var inner=[], main=String(commune).replace(/\(([^)]*)\)/g,function(_,x){ inner.push(x); return ' '; });
     var cand=[main].concat(inner);
     for(var i=0;i<cand.length;i++){ var k=pzNorm(cand[i]); if(PZ_MAP[k]) return {z:PZ_MAP[k],f:PZ_FLAG.indexOf(k)>=0}; }
+    // parasites de lecture photo en fin de nom (ex. « TREVOUX HE », « BELLEY I »)
+    for(var i2=0;i2<cand.length;i2++){ var wd=pzNorm(cand[i2]).split(' ');
+      for(var dr=1;dr<=2&&wd.length-dr>=1;dr++){ var tail=wd.slice(wd.length-dr); if(tail.some(function(x){ return x.length>3; })) break; var k2=wd.slice(0,wd.length-dr).join(' '); if(PZ_MAP[k2]) return {z:PZ_MAP[k2],f:PZ_FLAG.indexOf(k2)>=0||dr>0,clean:k2}; } }
     for(var j=0;j<cand.length;j++){ var q=pzNorm(cand[j]); if(q.length<6) continue; for(var key in PZ_MAP){ if(Math.abs(key.length-q.length)<=1&&pzLev1(q,key)) return {z:PZ_MAP[key],f:true}; } }
     return null;
   }
@@ -3707,7 +3710,7 @@ var PZ_MAP={"sermoyer":"1.1","arbigny":"1.1","saint benigne":"1.1","pont de vaux
       if(!dups){ if(seen[m[1]]) continue; seen[m[1]]=1; }
       var rest=m[6], nro=(rest.match(/NRO[_ ]?(\d+)[_ ](\d+)/)||[]), dts=rest.match(/20\d\d-\d\d-\d\d[ T]\d\d:\d\d/g)||[], dt=(rest.match(/(20\d\d-\d\d-\d\d)/)||[])[1]||'', lim=dts.length>1?dts[dts.length-1].slice(-5):'';
       var zr=pzZone(m[2]);
-      out.push({id:m[1],commune:m[2].replace(/^[|.\s]+/,'').trim(),door:m[3]+'-'+m[4]+'-'+m[5],nro:nro[1]?'NRO_'+nro[1]+'_'+nro[2]:'',date:dt,lim:lim,zone:zr?zr.z:'',flag:zr?zr.f:false});
+      out.push({id:m[1],commune:(zr&&zr.clean?zr.clean.toUpperCase():m[2].replace(/^[|.\s]+/,'').trim()),door:m[3]+'-'+m[4]+'-'+m[5],nro:nro[1]?'NRO_'+nro[1]+'_'+nro[2]:'',date:dt,lim:lim,zone:zr?zr.z:'',flag:zr?zr.f:false});
     }
     return out;
   }
@@ -3748,7 +3751,9 @@ var PZ_MAP={"sermoyer":"1.1","arbigny":"1.1","saint benigne":"1.1","pont de vaux
   function pzMsg(t,w){ var m=$('pzMsg'); m.textContent=t; m.className='pzmsg'+(w?' w':''); }
   function pzCount(day,sel){ var n=0,c=0; day.rows.forEach(function(r){ if(sel.length&&r.zone&&sel.indexOf(r.zone)<0) return; n++; if(day.done[r.id]) c++; }); return [c,n]; }
   function renderPortes(){
-    var D=pzLoad(), sel=pzSel(), keys=Object.keys(D).sort();
+    var D=pzLoad(), sel=pzSel(), keys=Object.keys(D).sort(), ch=false;
+    keys.forEach(function(k){ D[k].rows.forEach(function(r){ if(!r.zone){ var q=pzZone(r.commune); if(q){ r.zone=q.z; r.flag=q.f; if(q.clean) r.commune=q.clean.toUpperCase(); ch=true; } } }); });
+    if(ch) pzSave(D);
     if(!pzView||!D[pzView]) pzView=keys.length?keys[keys.length-1]:'';
     $('pzChips').innerHTML=['Tout'].concat(PZ_ZONES).map(function(z){ var on=z==='Tout'?!sel.length:sel.indexOf(z)>=0; return '<button type="button" class="pzchip'+(on?' on':'')+'" data-z="'+z+'">'+(z==='Tout'?'Toutes':z)+'</button>'; }).join('');
     $('pzDays').innerHTML=keys.slice(-7).reverse().map(function(k){ var c=pzCount(D[k],sel); return '<button type="button" class="pzchip'+(k===pzView?' on':'')+'" data-day="'+k+'">'+pzDayLbl(k)+'<small>'+c[0]+'/'+c[1]+'</small></button>'; }).join('');
