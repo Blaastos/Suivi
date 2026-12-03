@@ -1132,10 +1132,11 @@
   </div>
 
   <div id="tabSimfora" style="display:none">
-  <section class="card" style="padding:0;overflow:hidden">
-    <h2 style="padding:14px 14px 0">🔔 Simfora — Portes en direct</h2>
-    <div class="dpnote" style="padding:4px 14px 10px">Suivi en direct des tickets portes (nécessite que le PC reste allumé) · <a href="https://fly-azure-willow-7392.fly.dev/" target="_blank" rel="noopener">ouvrir en plein écran</a></div>
-    <iframe id="simforaFrame" title="Simfora portes" style="width:100%;height:calc(100vh - 220px);min-height:480px;border:0;display:block;background:#0b0f14"></iframe>
+  <section class="card">
+    <h2>🔔 Simfora — Portes en direct</h2>
+    <div class="dpnote" id="sfStatus">Chargement…</div>
+    <div class="pzsum"><div class="r"><span id="sfAFermer">—</span><small>À fermer</small></div><div class="g"><span id="sfFermees">—</span><small>Fermées</small></div></div>
+    <div id="sfOut"></div>
   </section>
   </div>
 
@@ -3674,8 +3675,41 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     if(name==='theme') renderThemeUI();
     if(name==='codes') renderCodes();
     if(name==='portes') renderPortes();
-    if(name==='simfora'){ var fr=$('simforaFrame'); if(fr && fr.src!==SIMFORA_URL) fr.src=SIMFORA_URL; }
+    if(name==='simfora'){ renderSimfora(); if(_sfTimer) clearInterval(_sfTimer); _sfTimer=setInterval(renderSimfora,20000); }
+    else if(_sfTimer){ clearInterval(_sfTimer); _sfTimer=null; }
     window.scrollTo(0,0);
+  }
+  var _sfTimer=null;
+  var SF_ETAT={vert:{c:'#16a34a',l:'Fermée'},orange:{c:'#ef4444',l:'À échéance'},jaune:{c:'#f59e0b',l:'Technicien sur site'},rouge:{c:'#ef4444',l:'Créée'}};
+  function sfRow(t,fermee){
+    var e=SF_ETAT[t.etat]||{c:'#888',l:t.etat||'?'};
+    var ville=pzTitle(t.ville||t.commune||'?');
+    var detail=fermee
+      ? ('#'+t.id+' · fermée '+(t.heure_fermeture?('à '+t.heure_fermeture):'(heure inconnue)'))
+      : ('#'+t.id+' · détectée '+(t.heure_detection||'?')+' · '+e.l);
+    var badge=fermee?'<div class="pzt ok">✓</div>':'<div class="pzt" style="background:'+e.c+';border-color:'+e.c+';color:#fff">●</div>';
+    return '<div class="pzr'+(fermee?' dn':'')+'">'+badge
+      +'<div class="pzi"><b>'+ville+'</b><span>'+detail+'</span></div></div>';
+  }
+  function renderSimfora(){
+    fetch(SIMFORA_URL+'api/status',{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
+      var statusEl=$('sfStatus');
+      var online=d.statut==='En ligne';
+      statusEl.textContent=(online?'🟢 En ligne':'⚪ '+(d.statut||'—'))+' · Dernière vérif. '+(d.derniere_verification||'—');
+      var tickets=(d.tickets_actuels||[]).filter(function(t){ return (t.titre||'').toLowerCase().indexOf('porte')>-1; });
+      var ouvertes=tickets.filter(function(t){ return t.etat!=='vert'; });
+      var fermees=tickets.filter(function(t){ return t.etat==='vert'; }).sort(function(a,b){ return (''+b.id).localeCompare(''+a.id,undefined,{numeric:true}); });
+      $('sfAFermer').textContent=ouvertes.length;
+      $('sfFermees').textContent=fermees.length;
+      var h='';
+      if(ouvertes.length){ h+=ouvertes.map(function(t){ return sfRow(t,false); }).join(''); }
+      else { h+='<div class="dpnote">✓ Aucune porte ouverte</div>'; }
+      h+='<div class="pzgh" style="margin-top:14px">Fermées<span class="n">'+fermees.length+'</span></div>';
+      h+=fermees.length?fermees.map(function(t){ return sfRow(t,true); }).join(''):'<div class="dpnote">Aucune porte fermée pour le moment</div>';
+      $('sfOut').innerHTML=h;
+    }).catch(function(){
+      $('sfStatus').textContent='⚠️ Impossible de joindre le serveur (vérifie ta connexion, ou que le PC tourne).';
+    });
   }
   $('tabBtnHome').addEventListener('click',function(){ showTab('home'); });
   $('tabBtnSaisie').addEventListener('click',function(){ showTab('saisie'); });
