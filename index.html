@@ -3680,16 +3680,19 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     window.scrollTo(0,0);
   }
   var _sfTimer=null;
-  var SF_ETAT={vert:{c:'#16a34a',l:'Fermée'},orange:{c:'#ef4444',l:'À échéance'},jaune:{c:'#f59e0b',l:'Technicien sur site'},rouge:{c:'#ef4444',l:'Créée'}};
+  var SF_ETAT={vert:{c:'#00e676',l:'Fermée'},rouge:{c:'#ff5252',l:'Créée'},orange:{c:'#ffa726',l:'En attente d\'intervention'},jaune:{c:'#ffd740',l:'Technicien sur site'}};
   function sfRow(t,fermee){
     var e=SF_ETAT[t.etat]||{c:'#888',l:t.etat||'?'};
     var ville=pzTitle(t.ville||t.commune||'?');
+    var t1=t.date_t1?(' · T1 '+t.date_t1):'';
     var detail=fermee
-      ? ('#'+t.id+' · fermée '+(t.heure_fermeture?('à '+t.heure_fermeture):'(heure inconnue)'))
-      : ('#'+t.id+' · détectée '+(t.heure_detection||'?')+' · '+e.l);
-    var badge=fermee?'<div class="pzt ok">✓</div>':'<div class="pzt" style="background:'+e.c+';border-color:'+e.c+';color:#fff">●</div>';
-    return '<div class="pzr'+(fermee?' dn':'')+'">'+badge
-      +'<div class="pzi"><b>'+ville+'</b><span>'+detail+'</span></div></div>';
+      ? ('#'+t.id+' · fermée '+(t.heure_fermeture?('à '+t.heure_fermeture):'(heure inconnue)')+t1)
+      : ('#'+t.id+' · détectée '+(t.heure_detection||'?')+' · '+e.l+t1);
+    var badge='<div class="pzt" style="background:'+e.c+';border-color:'+e.c+';color:#fff">'+(fermee?'✓':'●')+'</div>';
+    var glow='animation:none;border-color:'+e.c+';background:color-mix(in srgb,'+e.c+' 10%, transparent);box-shadow:0 0 0 3px color-mix(in srgb,'+e.c+' 20%, transparent),0 0 14px 3px color-mix(in srgb,'+e.c+' 30%, transparent)';
+    var href=t.url?' href="'+t.url+'" target="_blank" rel="noopener"':'';
+    return '<a class="pzr'+(fermee?' dn':'')+'"'+href+' style="'+glow+';text-decoration:none;color:inherit;cursor:pointer"'+'>'+badge
+      +'<div class="pzi"><b>'+ville+'</b><span>'+detail+'</span></div></a>';
   }
   function renderSimfora(){
     fetch(SIMFORA_URL+'api/status',{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
