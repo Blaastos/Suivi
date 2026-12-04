@@ -3784,7 +3784,7 @@ var PZ_MAP={"sermoyer":"1.1","arbigny":"1.1","saint benigne":"1.1","pont de vaux
   function pzImport(rows){
     var D=pzLoad(), added=0, days={};
     rows.forEach(function(r){
-      var k=r.date||today(); var day=D[k]||(D[k]={rows:[],done:{}}); days[k]=1;
+      var k=r.date||today(); var day=D[k]||(D[k]={rows:[],done:{}}); if(day.archived){ day.archived=false; delete day.archivedSummary; } days[k]=1;
       var ex=day.rows.filter(function(x){ return x.id===r.id; })[0];
       var o={id:r.id,commune:r.commune,door:r.door,nro:r.nro,zone:r.zone,flag:r.flag,chk:!!r.chk,lim:r.lim||''};
       if(ex){ for(var p in o) ex[p]=o[p]; } else { day.rows.push(o); added++; }
@@ -3798,7 +3798,7 @@ var PZ_MAP={"sermoyer":"1.1","arbigny":"1.1","saint benigne":"1.1","pont de vaux
   function pzFlash(btn,t){ var o=btn.getAttribute('data-o')||btn.textContent; btn.setAttribute('data-o',o); btn.textContent=t; btn.classList.add('ok'); clearTimeout(btn._t); btn._t=setTimeout(function(){ btn.textContent=o; btn.classList.remove('ok'); },1200); }
   function pzDayLbl(k){ var p=k.split('-'), d=new Date(+p[0],+p[1]-1,+p[2]); return ['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'][d.getDay()]+' '+(+p[2])+' '+['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'][+p[1]-1]; }
   function pzMsg(t,w){ var m=$('pzMsg'); m.textContent=t; m.className='pzmsg'+(w?' w':''); }
-  function pzCount(day,sel){ var n=0,c=0; day.rows.forEach(function(r){ if(sel.length&&r.zone&&sel.indexOf(r.zone)<0) return; n++; if(day.done[r.id]) c++; }); return [c,n]; }
+  function pzCount(day,sel){ if(day.archived) return [day.archivedSummary.closed,day.archivedSummary.total]; var n=0,c=0; day.rows.forEach(function(r){ if(sel.length&&r.zone&&sel.indexOf(r.zone)<0) return; n++; if(day.done[r.id]) c++; }); return [c,n]; }
   function renderPortes(){
     var D=pzLoad(), sel=pzSel(), keys=Object.keys(D).sort(), ch=false;
     keys.forEach(function(k){ D[k].rows.forEach(function(r){ if(!r.zone){ var q=pzZone(r.commune); if(q){ r.zone=q.z; r.flag=q.f; if(q.clean) r.commune=q.clean.toUpperCase(); ch=true; } } }); });
@@ -3808,19 +3808,24 @@ var PZ_MAP={"sermoyer":"1.1","arbigny":"1.1","saint benigne":"1.1","pont de vaux
     $('pzDays').innerHTML=keys.slice(-7).reverse().map(function(k){ var c=pzCount(D[k],sel); return '<button type="button" class="pzchip'+(k===pzView?' on':'')+'" data-day="'+k+'">'+pzDayLbl(k)+'<small>'+c[0]+'/'+c[1]+'</small></button>'; }).join('');
     var o=$('pzOut');
     if(!pzView){ o.innerHTML='<div class="pzhid">Aucune porte pour l’instant. Colle le mail ou envoie un screenshot dans « Ajouter les portes ».</div>'; $('pzHist').innerHTML=''; return; }
-    var day=D[pzView], tot=pzCount(day,sel), h='', nl=0; day.rows.forEach(function(r){ var q=pzD(day,r.id); if(q&&q.late&&(!sel.length||!r.zone||sel.indexOf(r.zone)>=0)) nl++; });
+    var day=D[pzView], tot=pzCount(day,sel), h='', nl=0;
+    if(!day.archived) day.rows.forEach(function(r){ var q=pzD(day,r.id); if(q&&q.late&&(!sel.length||!r.zone||sel.indexOf(r.zone)>=0)) nl++; });
     var pct=tot[1]?Math.round(100*tot[0]/tot[1]):0;
     h+='<div class="pzsum"><div class="g">'+tot[0]+'<small>fermée'+(tot[0]>1?'s':'')+(nl?' (dont '+nl+' en retard)':'')+'</small></div><div class="r">'+(tot[1]-tot[0])+'<small>à fermer</small></div></div><div class="pzbar"><i style="width:'+pct+'%"></i></div>';
-    var hidden=0;
-    PZ_ZONES.forEach(function(z){
-      var all=day.rows.filter(function(r){ return r.zone===z; }); if(!all.length) return;
-      if(sel.length&&sel.indexOf(z)<0){ hidden+=all.length; return; }
-      h+=pzGroup(z,all,day);
-    });
-    var unk=day.rows.filter(function(r){ return !r.zone; });
-    if(unk.length) h+=pzGroup('Zone inconnue',unk,day,true);
-    if(hidden) h+='<div class="pzhid">'+hidden+' porte'+(hidden>1?'s':'')+' dans les autres zones (masquée'+(hidden>1?'s':'')+').</div>';
-    h+='<button type="button" class="pzdel" id="pzDel">Supprimer ce jour</button>';
+    if(day.archived){
+      h+='<div class="pzhid">Journée vidée — détail non conservé, seul le total reste dans l’historique.</div>';
+    } else {
+      var hidden=0;
+      PZ_ZONES.forEach(function(z){
+        var all=day.rows.filter(function(r){ return r.zone===z; }); if(!all.length) return;
+        if(sel.length&&sel.indexOf(z)<0){ hidden+=all.length; return; }
+        h+=pzGroup(z,all,day);
+      });
+      var unk=day.rows.filter(function(r){ return !r.zone; });
+      if(unk.length) h+=pzGroup('Zone inconnue',unk,day,true);
+      if(hidden) h+='<div class="pzhid">'+hidden+' porte'+(hidden>1?'s':'')+' dans les autres zones (masquée'+(hidden>1?'s':'')+').</div>';
+    }
+    if(!day.archived && day.rows.length) h+='<button type="button" class="pzdel" id="pzDel">Vider ce jour</button>';
     o.innerHTML=h;
     // historique
     var hs='', tc=0, ym=today().slice(0,7), mc=0;
@@ -3896,7 +3901,17 @@ var PZ_MAP={"sermoyer":"1.1","arbigny":"1.1","saint benigne":"1.1","pont de vaux
     else if(lt){ var DL=pzLoad(), il=lt.getAttribute('data-late'), dl2=DL[pzView]; if(dl2){ var cur=pzD(dl2,il); if(cur&&cur.late) delete dl2.done[il]; else dl2.done[il]={t:cur?cur.t:pzNow(),late:true}; pzSave(DL); renderPortes(); } }
     else if(t){ copyText(t.getAttribute('data-id'),function(ok){ pzFlash(t,ok?'Copié ✓':'Copie impossible'); }); }
     else if(a){ var D2=pzLoad(), dd=D2[pzView]; if(!dd) return; var zz=a.getAttribute('data-all'); copyText(dd.rows.filter(function(r){ return zz==='Zone inconnue'?!r.zone:r.zone===zz; }).map(function(r){ return r.id; }).join('\n'),function(ok){ pzFlash(a,ok?'Copié ✓':'Erreur'); }); }
-    else if(dl){ if(confirm('Supprimer toutes les portes du '+pzDayLbl(pzView)+' ?')){ var D3=pzLoad(); delete D3[pzView]; pzSave(D3); pzView=''; renderPortes(); } }
+    else if(dl){
+      if(confirm('Vider le détail des portes du '+pzDayLbl(pzView)+' ? Le total fermées/à fermer restera dans l’historique.')){
+        var D3=pzLoad(), dday=D3[pzView];
+        if(dday && !dday.archived){
+          var ct=pzCount(dday,[]);
+          D3[pzView]={ archived:true, archivedSummary:{closed:ct[0],total:ct[1]}, rows:[], done:{} };
+          pzSave(D3);
+        }
+        renderPortes();
+      }
+    }
   });
   $('tabPortes').addEventListener('change',function(e){ var i=e.target.closest('[data-lt]'); if(!i||!i.value) return; var D=pzLoad(), day=D[pzView], id=i.getAttribute('data-lt'); if(day&&day.done[id]){ day.done[id]={t:i.value,late:true}; pzSave(D); renderPortes(); } });
   try{ var _o=JSON.parse(localStorage.getItem(KEY_PZO)||'null'); if(_o) ['pzC1','pzC2','pzC3'].forEach(function(id){ $(id).classList.toggle('vclosed',!!_o[id]); }); }catch(e){}
