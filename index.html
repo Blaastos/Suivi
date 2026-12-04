@@ -3798,7 +3798,7 @@ var PZ_MAP={"sermoyer":"1.1","arbigny":"1.1","saint benigne":"1.1","pont de vaux
   function pzFlash(btn,t){ var o=btn.getAttribute('data-o')||btn.textContent; btn.setAttribute('data-o',o); btn.textContent=t; btn.classList.add('ok'); clearTimeout(btn._t); btn._t=setTimeout(function(){ btn.textContent=o; btn.classList.remove('ok'); },1200); }
   function pzDayLbl(k){ var p=k.split('-'), d=new Date(+p[0],+p[1]-1,+p[2]); return ['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'][d.getDay()]+' '+(+p[2])+' '+['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'][+p[1]-1]; }
   function pzMsg(t,w){ var m=$('pzMsg'); m.textContent=t; m.className='pzmsg'+(w?' w':''); }
-  function pzCount(day,sel){ if(day.archived) return [day.archivedSummary.closed,day.archivedSummary.total]; var n=0,c=0; day.rows.forEach(function(r){ if(sel.length&&r.zone&&sel.indexOf(r.zone)<0) return; n++; if(day.done[r.id]) c++; }); return [c,n]; }
+  function pzCount(day,sel,hist){ if(day.archived) return hist?[day.archivedSummary.closed,day.archivedSummary.total]:[0,0]; var n=0,c=0; day.rows.forEach(function(r){ if(sel.length&&r.zone&&sel.indexOf(r.zone)<0) return; n++; if(day.done[r.id]) c++; }); return [c,n]; }
   function renderPortes(){
     var D=pzLoad(), sel=pzSel(), keys=Object.keys(D).sort(), ch=false;
     keys.forEach(function(k){ D[k].rows.forEach(function(r){ if(!r.zone){ var q=pzZone(r.commune); if(q){ r.zone=q.z; r.flag=q.f; if(q.clean) r.commune=q.clean.toUpperCase(); ch=true; } } }); });
@@ -3829,7 +3829,7 @@ var PZ_MAP={"sermoyer":"1.1","arbigny":"1.1","saint benigne":"1.1","pont de vaux
     o.innerHTML=h;
     // historique
     var hs='', tc=0, ym=today().slice(0,7), mc=0;
-    keys.slice().reverse().forEach(function(k){ var c=pzCount(D[k],sel); if(k.slice(0,7)===ym) mc+=c[0]; hs+='<div class="pzday" data-day="'+k+'"><b>'+pzDayLbl(k)+'</b><span class="pzdn'+(c[0]?'':' z')+'">'+c[0]+' / '+c[1]+' fermées</span></div>'; });
+    keys.slice().reverse().forEach(function(k){ var c=pzCount(D[k],sel,true); if(k.slice(0,7)===ym) mc+=c[0]; hs+='<div class="pzday" data-day="'+k+'"><b>'+pzDayLbl(k)+'</b><span class="pzdn'+(c[0]?'':' z')+'">'+c[0]+' / '+c[1]+' fermées</span></div>'; });
     $('pzHist').innerHTML='<div class="pzsum"><div class="g">'+mc+'<small>fermées ce mois'+(sel.length?' ('+sel.join(', ')+')':'')+'</small></div></div>'+hs;
   }
   function pzGroup(z,list,day,unk){
