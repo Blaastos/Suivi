@@ -3686,9 +3686,9 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     var ville=pzTitle(t.ville||t.commune||'?');
     var t1=t.date_t1?(' · T1 '+t.date_t1):'';
     var detail=fermee
-      ? ('#'+t.id+' · fermée '+(t.heure_fermeture?('à '+t.heure_fermeture):'(heure inconnue)')+t1)
-      : ('#'+t.id+' · détectée '+(t.heure_detection||'?')+' · '+e.l+t1);
-    var badge='<div class="pzt" style="background:'+e.c+';border-color:'+e.c+';color:#fff">'+(fermee?'✓':'●')+'</div>';
+      ? ('fermée '+(t.heure_fermeture?('à '+t.heure_fermeture):'(heure inconnue)')+t1)
+      : ('détectée '+(t.heure_detection||'?')+' · '+e.l+t1);
+    var badge='<button type="button" class="pzt" data-id="'+t.id+'" style="background:'+e.c+';border-color:'+e.c+';color:#fff">'+t.id+'</button>';
     var glow='animation:none;border-color:'+e.c+';background:color-mix(in srgb,'+e.c+' 10%, transparent);box-shadow:0 0 0 3px color-mix(in srgb,'+e.c+' 20%, transparent),0 0 14px 3px color-mix(in srgb,'+e.c+' 30%, transparent)';
     var href=t.url?' href="'+t.url+'" target="_blank" rel="noopener"':'';
     return '<a class="pzr'+(fermee?' dn':'')+'"'+href+' style="'+glow+';text-decoration:none;color:inherit;cursor:pointer"'+'>'+badge
@@ -3721,6 +3721,10 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
   $('heroTheme').addEventListener('click',function(){ showTab('theme'); });
   $('heroCodes').addEventListener('click',function(){ showTab('codes'); });
   $('heroSimfora').addEventListener('click',function(){ showTab('simfora'); });
+  $('tabSimfora').addEventListener('click',function(e){
+    var num=e.target.closest('.pzt[data-id]');
+    if(num){ e.preventDefault(); e.stopPropagation(); copyText(num.getAttribute('data-id'),function(ok){ pzFlash(num,ok?'Copié ✓':'Copie impossible'); }); }
+  });
   $('tabBtnPortes').addEventListener('click',function(){ showTab('portes'); });
   $('tabBtnDep').addEventListener('click',function(){ showTab('dep'); });
   $('tabBtnStock').addEventListener('click',function(){ showTab('stock'); });
