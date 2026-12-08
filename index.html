@@ -3675,12 +3675,18 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     if(name==='theme') renderThemeUI();
     if(name==='codes') renderCodes();
     if(name==='portes') renderPortes();
-    if(name==='simfora'){ renderSimfora(); if(_sfTimer) clearInterval(_sfTimer); _sfTimer=setInterval(renderSimfora,20000); }
+    if(name==='simfora'){ if(!sfPw()) sfAskPw(); renderSimfora(); if(_sfTimer) clearInterval(_sfTimer); _sfTimer=setInterval(renderSimfora,20000); }
     else if(_sfTimer){ clearInterval(_sfTimer); _sfTimer=null; }
     window.scrollTo(0,0);
   }
   var _sfTimer=null;
   var SF_ETAT={vert:{c:'#00e676',l:'Fermée'},rouge:{c:'#ff5252',l:'Créée'},orange:{c:'#ffa726',l:'En attente d\'intervention'},jaune:{c:'#ffd740',l:'Technicien sur site'}};
+  function sfPw(){ return localStorage.getItem('sf_pw')||''; }
+  function sfAskPw(){
+    var p=window.prompt('Mot de passe pour voir les portes Simfora :');
+    if(p){ localStorage.setItem('sf_pw',p); }
+    return p;
+  }
   function sfNro(t){
     var site=t['Site de rattachement']||t.site_rattachement||'';
     var m=String(site).match(/_(\d+)$/);
@@ -3701,7 +3707,18 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
       +'<div class="pzi"><b>'+ville+'</b><span>'+detail+'</span></div></a>';
   }
   function renderSimfora(){
-    fetch(SIMFORA_URL+'api/status',{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
+    var pw=sfPw();
+    var url=SIMFORA_URL+'api/status'+(pw?('?pw='+encodeURIComponent(pw)):'');
+    fetch(url,{cache:'no-store'}).then(function(r){
+      if(r.status===401) return {_unauthorized:true};
+      return r.json();
+    }).then(function(d){
+      if(d&&d._unauthorized){
+        $('sfStatus').textContent='🔒 Mot de passe requis';
+        $('sfOut').innerHTML='<div class="dpnote">Mot de passe incorrect ou manquant.<br><button type="button" class="pzdel" id="sfPwBtn" style="margin-top:10px">Entrer le mot de passe</button></div>';
+        var btn=$('sfPwBtn'); if(btn) btn.onclick=function(){ localStorage.removeItem('sf_pw'); if(sfAskPw()) renderSimfora(); };
+        return;
+      }
       var statusEl=$('sfStatus');
       var online=d.statut==='En ligne';
       statusEl.textContent=(online?'🟢 En ligne':'⚪ '+(d.statut||'—'))+' · Dernière vérif. '+(d.derniere_verification||'—');
