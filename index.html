@@ -5537,6 +5537,18 @@ var PZ_MAP={"sermoyer":"1.1","arbigny":"1.1","saint benigne":"1.1","pont de vaux
     if(st.errAt&&Date.now()-st.errAt<5*60000) return;
     bkRun(false);
   }
+  // Declenche bkAuto() tout seul (avant, la fonction existait mais rien ne
+  // l'appelait jamais : la sauvegarde Drive ne partait donc QUE si on cliquait
+  // "Sauvegarder maintenant" ou qu'on envoyait un recap par mail). Des qu'une
+  // sauvegarde Google est configuree, ca tourne a l'ouverture, au retour sur
+  // l'onglet, et toutes les minutes tant que l'appli reste ouverte — bkAuto()
+  // lui-meme ne fait rien (et n'utilise pas le reseau) si rien n'a change
+  // depuis la derniere sauvegarde reussie.
+  try{
+    window.addEventListener('load',function(){ bkAuto(false); });
+    document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') bkAuto(false); });
+    setInterval(function(){ bkAuto(false); },60000);
+  }catch(e){}
   function stampTxt(ms){ var d=new Date(+ms); return d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' à '+pad2(d.getHours())+':'+pad2(d.getMinutes()); }
   function sizeTxt(n){ n=+n||0; return n>1048576?(Math.round(n/104857.6)/10)+' Mo':Math.max(1,Math.round(n/1024))+' Ko'; }
   function bkRestoreUI(){
