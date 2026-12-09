@@ -3703,8 +3703,14 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     var badge='<button type="button" class="pzt" data-id="'+t.id+'" style="background:'+e.c+';border-color:'+e.c+';color:#fff">'+t.id+'</button>';
     var glow='animation:none;border-color:'+e.c+';background:color-mix(in srgb,'+e.c+' 10%, transparent);box-shadow:0 0 0 3px color-mix(in srgb,'+e.c+' 20%, transparent),0 0 14px 3px color-mix(in srgb,'+e.c+' 30%, transparent)';
     var href=t.url?' href="'+t.url+'" target="_blank" rel="noopener"':'';
+    var smsArr='siea;'+t.id, smsFerm='siea;'+t.id+';fermeture simple';
+    var smsBtnStyle='font-size:11px;line-height:1;padding:3px 7px;border-radius:5px;border:1px solid '+e.c+';background:transparent;color:inherit;cursor:pointer;font-family:inherit';
+    var sms='<div class="sfSms" style="display:flex;margin-top:5px;gap:6px">'
+      +'<button type="button" class="sfSmsLine" data-txt="'+smsArr+'" style="'+smsBtnStyle+'">T3</button>'
+      +'<button type="button" class="sfSmsLine" data-txt="'+smsFerm+'" style="'+smsBtnStyle+'">T6</button>'
+      +'</div>';
     return '<a class="pzr'+(fermee?' dn':'')+'"'+href+' style="'+glow+';text-decoration:none;color:inherit;cursor:pointer"'+'>'+badge
-      +'<div class="pzi"><b>'+ville+'</b><span>'+detail+'</span></div></a>';
+      +'<div class="pzi"><b>'+ville+'</b><span>'+detail+'</span>'+sms+'</div></a>';
   }
   function renderSimfora(){
     var pw=sfPw();
@@ -3746,7 +3752,9 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
   $('heroSimfora').addEventListener('click',function(){ showTab('simfora'); });
   $('tabSimfora').addEventListener('click',function(e){
     var num=e.target.closest('.pzt[data-id]');
-    if(num){ e.preventDefault(); e.stopPropagation(); copyText(num.getAttribute('data-id'),function(ok){ pzFlash(num,ok?'Copié ✓':'Copie impossible'); }); }
+    if(num){ e.preventDefault(); e.stopPropagation(); copyText(num.getAttribute('data-id'),function(ok){ pzFlash(num,ok?'Copié ✓':'Copie impossible'); }); return; }
+    var smsLine=e.target.closest('.sfSmsLine');
+    if(smsLine){ e.preventDefault(); e.stopPropagation(); copyText(smsLine.getAttribute('data-txt'),function(ok){ pzFlash(smsLine,ok?'Copié ✓':'Copie impossible'); }); return; }
   });
   $('tabBtnPortes').addEventListener('click',function(){ showTab('portes'); });
   $('tabBtnDep').addEventListener('click',function(){ showTab('dep'); });
