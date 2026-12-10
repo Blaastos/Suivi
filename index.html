@@ -3702,7 +3702,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     window.scrollTo(0,0);
   }
   var _sfTimer=null;
-  var SF_ETAT={vert:{c:'#00e676',l:'Fermée'},rouge:{c:'#ff5252',l:'Créée'},orange:{c:'#ffa726',l:'En attente d\'intervention'},jaune:{c:'#ffd740',l:'Technicien sur site'}};
+  var SF_ETAT={vert:{c:'#00e676',l:'Fermée'},rouge:{c:'#ff5252',l:'Créée'},orange:{c:'#ffa726',l:'En attente d\'intervention'},jaune:{c:'#ffd740',l:'Technicien sur site'},annule:{c:'#888',l:'Porte annulée'}};
   function sfPw(){ return localStorage.getItem('sf_pw')||''; }
   function sfAskPw(){
     var p=window.prompt('Mot de passe pour voir les portes Simfora :');
@@ -3719,18 +3719,21 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     var nro=sfNro(t);
     var ville=pzTitle(t.ville||t.commune||'?')+(nro!=null?(' '+nro):'');
     var t1=t.date_t1?(' · T1 '+t.date_t1):'';
-    var detail=fermee
-      ? ('fermée '+(t.heure_fermeture?('à '+t.heure_fermeture):'(heure inconnue)')+t1)
-      : ('détectée '+(t.heure_detection||'?')+' · '+e.l+t1);
+    var annulee=t.etat==='annule';
+    var detail=annulee
+      ? ('annulée · plus accès au ticket'+t1)
+      : (fermee
+        ? ('fermée '+(t.heure_fermeture?('à '+t.heure_fermeture):'(heure inconnue)')+t1)
+        : ('détectée '+(t.heure_detection||'?')+' · '+e.l+t1));
     var badge='<button type="button" class="pzt" data-id="'+t.id+'" style="background:'+e.c+';border-color:'+e.c+';color:#fff">'+t.id+'</button>';
     var glow='animation:none;border-color:'+e.c+';background:color-mix(in srgb,'+e.c+' 10%, transparent);box-shadow:0 0 0 3px color-mix(in srgb,'+e.c+' 20%, transparent),0 0 14px 3px color-mix(in srgb,'+e.c+' 30%, transparent)';
-    var href=t.url?' href="'+t.url+'" target="_blank" rel="noopener"':'';
+    var href=(t.url&&!annulee)?' href="'+t.url+'" target="_blank" rel="noopener"':'';
     var smsArr='siea;'+t.id, smsFerm='siea;'+t.id+';fermeture simple';
     var smsBtnStyle='font-size:11px;line-height:1;padding:3px 7px;border-radius:5px;border:1px solid '+e.c+';background:transparent;color:inherit;cursor:pointer;font-family:inherit';
-    var sms='<div class="sfSms" style="display:flex;margin-top:5px;gap:6px">'
+    var sms=annulee?'':('<div class="sfSms" style="display:flex;margin-top:5px;gap:6px">'
       +'<button type="button" class="sfSmsLine" data-txt="'+smsArr+'" style="'+smsBtnStyle+'">T3</button>'
       +'<button type="button" class="sfSmsLine" data-txt="'+smsFerm+'" style="'+smsBtnStyle+'">T6</button>'
-      +'</div>';
+      +'</div>');
     return '<a class="pzr'+(fermee?' dn':'')+'"'+href+' style="'+glow+';text-decoration:none;color:inherit;cursor:pointer"'+'>'+badge
       +'<div class="pzi"><b>'+ville+'</b><span>'+detail+'</span>'+sms+'</div></a>';
   }
@@ -3751,8 +3754,9 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
       var online=d.statut==='En ligne';
       statusEl.textContent=(online?'🟢 En ligne':'⚪ '+(d.statut||'—'))+' · Dernière vérif. '+(d.derniere_verification||'—');
       var tickets=(d.tickets_actuels||[]).filter(function(t){ return (t.titre||'').toLowerCase().indexOf('porte')>-1; });
-      var ouvertes=tickets.filter(function(t){ return t.etat!=='vert'; });
+      var ouvertes=tickets.filter(function(t){ return t.etat!=='vert'&&t.etat!=='annule'; });
       var fermees=tickets.filter(function(t){ return t.etat==='vert'; }).sort(function(a,b){ return (''+b.id).localeCompare(''+a.id,undefined,{numeric:true}); });
+      var annulees=tickets.filter(function(t){ return t.etat==='annule'; }).sort(function(a,b){ return (''+b.id).localeCompare(''+a.id,undefined,{numeric:true}); });
       $('sfAFermer').textContent=ouvertes.length;
       $('sfFermees').textContent=fermees.length;
       var h='';
@@ -3760,6 +3764,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
       else { h+='<div class="dpnote">✓ Aucune porte ouverte</div>'; }
       h+='<div class="pzgh" style="margin-top:14px">Fermées<span class="n">'+fermees.length+'</span></div>';
       h+=fermees.length?fermees.map(function(t){ return sfRow(t,true); }).join(''):'<div class="dpnote">Aucune porte fermée pour le moment</div>';
+      if(annulees.length){ h+='<div class="pzgh" style="margin-top:14px">Annulées<span class="n">'+annulees.length+'</span></div>'+annulees.map(function(t){ return sfRow(t,true); }).join(''); }
       $('sfOut').innerHTML=h;
     }).catch(function(){
       $('sfStatus').textContent='⚠️ Impossible de joindre le serveur (vérifie ta connexion, ou que le PC tourne).';
