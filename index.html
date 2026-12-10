@@ -859,6 +859,7 @@
       <div class="stat"><small>Km total</small><b id="rKm">–</b></div>
     </div>
     <div class="hs no" id="rHs">Renseigne le départ et le retour pour voir les heures sup.</div>
+    <div class="hs no" id="rTotal" style="display:none"></div>
     <div class="tools">
       <button class="primary" id="save" type="button">Enregistrer la journée</button>
       <button id="recapDay" type="button">Récap de la journée</button>
@@ -1789,6 +1790,13 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     else if(r.hs===null){ box.className='hs no'; box.textContent=(r.mode==='retour')?'Renseigne le premier T3, le dernier T6 et l\'heure de retour pour voir les heures sup.':(r.mode==='aucun'?'Renseigne le premier T3 et le dernier T6 pour voir les heures sup.':'Renseigne le départ et le retour pour voir les heures sup.'); }
     else if(r.hs>0){ box.className='hs yes'; box.innerHTML='Heures sup : <b>'+fmt(r.hs)+'</b> <span style="white-space:nowrap">= <b>'+eur(hsEur(r.hs))+'</b></span> <small>'+(r.astTrip?'dont ticket d\'astreinte '+fmt(r.astTrip)+(r.hsBase?' + '+fmt(r.hsBase)+' au-dessus de '+fmt(r.seuilMin):''):(r.hsBase?r.hsBase+' min au-dessus de '+fmt(r.seuilMin):''))+(r.extra?(r.hs>r.extra?' · ':'')+'dont '+fmt(r.extra)+' ajoutées à la main'+(cur.xmotif?' ('+esc(cur.xmotif)+')':''):'')+' · '+eur(taux())+'/h'+((r.astTrip||r.extra)?'':' · temps compté : '+fmt(r.counted))+'</small>'; }
     else { box.className='hs no'; box.innerHTML='Pas d\'heures sup <small>Temps compté : '+fmt(r.counted)+' sur '+fmt(r.seuilMin)+'</small>'; }
+    var A=astOf(cur), nuitEur=(cur.nuit&&!cur.nuitCompter)?num(cur.nuitTarif):0, hT=horsTotal(cur);
+    var jt=hsEur(r.hs||0)+(A?astTotal(A):0)+hT+nuitEur;
+    var tbox=$('rTotal');
+    if(jt>0&&(A||horsItems(cur).length||nuitEur)){
+      tbox.style.display='';
+      tbox.innerHTML='💶 Total du jour : <b>'+eur(jt)+'</b> <small>heures sup '+eur(hsEur(r.hs||0))+(A?' · astreinte '+eur(astTotal(A)):'')+(horsItems(cur).length?' · portes hors astreinte '+eur(hT):'')+(nuitEur?' · travail de nuit '+eur(nuitEur):'')+'</small>';
+    } else tbox.style.display='none';
     // durée par intervention
     cur.interventions.forEach(function(it){
       var el=document.getElementById('dur-'+it.id); if(!el) return;
