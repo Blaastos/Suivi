@@ -1236,6 +1236,7 @@
       <div class="stat" id="moisCgBox" style="flex:1 1 130px;display:none"><small>Congés / fériés</small><b id="moisCg">–</b></div>
       <div class="stat" id="moisAstBox" style="flex:1 1 130px;display:none"><small>Astreinte du mois</small><b id="moisAst">–</b></div>
       <div class="stat" id="moisHpBox" style="flex:1 1 130px;display:none"><small>Portes hors astreinte</small><b id="moisHp">–</b></div>
+      <div class="stat" id="moisNuitBox" style="flex:1 1 130px;display:none"><small>🌙 Travail de nuit</small><b id="moisNuit">–</b></div>
       <div class="stat" id="moisTotBox" style="flex:1 1 100%;display:none"><small>💶 Total estimé du mois (heures sup + astreintes + portes)</small><b id="moisTot">–</b></div>
     </div>
     <div id="hist"></div>
@@ -2653,9 +2654,9 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     return {n:items.length,total:Math.round(t*100)/100,items:items};
   }
   function finMonth(mois,keys,totH){
-    var a=astMonth(keys), h=horsMonth(keys), pr=primeMonth(mois), he=hsEur(totH);
-    return {hs:he,ast:a.total,astN:a.n,astPortes:a.portes,prime:pr.total,primeN:pr.n,primeItems:pr.items,hors:h.total,horsN:h.n,
-      total:Math.round((he+a.total+pr.total+h.total)*100)/100};
+    var a=astMonth(keys), h=horsMonth(keys), pr=primeMonth(mois), he=hsEur(totH), nu=nuitMonth(keys);
+    return {hs:he,ast:a.total,astN:a.n,astPortes:a.portes,prime:pr.total,primeN:pr.n,primeItems:pr.items,hors:h.total,horsN:h.n,nuit:nu.total,nuitN:nu.n,
+      total:Math.round((he+a.total+pr.total+h.total+nu.total)*100)/100};
   }
 
   // ---------- Astreintes ----------
@@ -2712,6 +2713,11 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
   function horsMonth(keys){
     var r={n:0,total:0,rows:[]};
     keys.forEach(function(k){ horsItems(days[k]).forEach(function(i){ r.n++; r.total+=num(i.prix); r.rows.push({k:k,ticket:i.ticket||'',zone:i.zone||'',t3:i.t3||'',t6:i.t6||'',prix:num(i.prix)}); }); });
+    r.total=Math.round(r.total*100)/100; return r;
+  }
+  function nuitMonth(keys){
+    var r={n:0,total:0,rows:[]};
+    keys.forEach(function(k){ var d=days[k]; if(!d||!d.nuit||d.nuitCompter) return; var pr=num(d.nuitTarif); if(!pr) return; r.n++; r.total+=pr; r.rows.push({k:k,ticket:d.nuitTicket||'',motif:d.nuitMotif||'',prix:pr}); });
     r.total=Math.round(r.total*100)/100; return r;
   }
   function hpNewRow(){ return {id:uid(),zone:'',ticket:'',t3:'',t6:'',prix:settings.prixHors||''}; }
@@ -3622,7 +3628,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
       var d=days[k], r=compute(d); if(r.hs) totHs+=r.hs; totKm+=r.km;
       var nb=d.interventions.filter(function(i){return i.ticket||i.debut||i.fin}).length;
       var cgd=congeOf(d);
-      var badge=(cgd&&r.hs===null)?'<span class="badge cg">🏖️ '+CG_LABEL[cgd]+'</span>':(r.hs===null)?'<span class="badge no">à compléter</span>':(r.hs>0?'<span class="badge yes">HS '+fmt(r.hs)+' · '+eur(hsEur(r.hs))+'</span>':'<span class="badge no">pas de HS</span>');
+      var npr=num(d.nuitTarif);
+      var badge=(cgd&&r.hs===null)?'<span class="badge cg">🏖️ '+CG_LABEL[cgd]+'</span>':(r.nuitActive&&r.hs===null)?'<span class="badge yes">🌙 '+(npr?eur(npr):'tarif ?')+'</span>':(r.hs===null)?'<span class="badge no">à compléter</span>':(r.hs>0?'<span class="badge yes">HS '+fmt(r.hs)+' · '+eur(hsEur(r.hs))+'</span>':'<span class="badge no">pas de HS</span>');
       html+='<details class="day"><summary><span class="dd">'+esc(dayName(k))+'</span>'+
         '<span class="meta">'+nb+' interv. · '+fmt(r.counted)+(r.km?' · '+Math.round(r.km*10)/10+' km':'')+'</span>'+badge+'</summary>'+
         '<div class="body">'+recapDay(d,true).html+'<div class="phs" data-d="'+k+'"></div>'+
@@ -3636,7 +3643,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     $('moisHs').textContent=fmt(totHs);
     $('moisKm').textContent=totKm?(Math.round(totKm*10)/10)+' km':'–';
     var hmo=horsMonth(keys); $('moisHpBox').style.display=hmo.n?'':'none'; $('moisHp').textContent=hmo.n?(hmo.n+' · '+eur(hmo.total)):'–';
-    var mm=$('mois').value||today().slice(0,7), fmo=finMonth(mm,keys,totHs); $('moisTotBox').style.display=keys.length?'':'none'; $('moisTot').textContent=eur(fmo.total)+'  (heures sup '+eur(fmo.hs)+(fmo.astN?' · astreinte '+eur(fmo.ast):'')+(fmo.primeN?' · primes '+eur(fmo.prime):'')+(fmo.horsN?' · portes '+eur(fmo.hors):'')+')';
+    var nmo=nuitMonth(keys); $('moisNuitBox').style.display=nmo.n?'':'none'; $('moisNuit').textContent=nmo.n?(nmo.n+' · '+eur(nmo.total)):'–';
+    var mm=$('mois').value||today().slice(0,7), fmo=finMonth(mm,keys,totHs); $('moisTotBox').style.display=keys.length?'':'none'; $('moisTot').textContent=eur(fmo.total)+'  (heures sup '+eur(fmo.hs)+(fmo.astN?' · astreinte '+eur(fmo.ast):'')+(fmo.primeN?' · primes '+eur(fmo.prime):'')+(fmo.horsN?' · portes '+eur(fmo.hors):'')+(fmo.nuitN?' · nuits '+eur(fmo.nuit):'')+')';
     var tdm=tardMonth(keys); $('moisTdBox').style.display=tdm.length?'':'none'; $('moisTd').textContent=tdm.length?tdm.length+' jour'+(tdm.length>1?'s':''):'–';
     var cgm=congeMonth(keys); $('moisCgBox').style.display=cgm.n?'':'none'; $('moisCg').textContent=cgm.n?((cgm.cp.length?cgm.cp.length+' payé'+(cgm.cp.length>1?'s':''):'')+(cgm.cp.length&&cgm.css.length?' · ':'')+(cgm.css.length?cgm.css.length+' sans solde':'')+((cgm.cp.length||cgm.css.length)&&cgm.fe.length?' · ':'')+(cgm.fe.length?cgm.fe.length+' férié'+(cgm.fe.length>1?'s':''):'')):'–';
     var amo=astMonth(keys); $('moisAstBox').style.display=amo.n?'':'none'; $('moisAst').textContent=amo.n?eur(amo.total):'–';
@@ -4087,13 +4095,14 @@ var PZ_MAP={"sermoyer":"1.1","arbigny":"1.1","saint benigne":"1.1","pont de vaux
     var p=mois.split('-'), titre=MN[+p[1]-1]+' '+p[0];
     var t=['Récap '+titre], h='<h3>Récap '+titre+'</h3><div class="sub">Règle : '+MODE_LABEL[settings.mode]+' · seuil '+fmt(Math.round(num(settings.seuil)*60))+' · journées enregistrées uniquement</div>';
     if(!keys.length){ h+='<p style="color:var(--muted)">Aucune journée enregistrée ce mois-ci.</p>'; t.push('Aucune journée enregistrée.'); return {html:h,text:t.join('\n'),empty:true}; }
-    var totC=0,totH=0,totK=0,totI=0,nbHs=0, amo=astMonth(keys), hmo=horsMonth(keys);
+    var totC=0,totH=0,totK=0,totI=0,nbHs=0, amo=astMonth(keys), hmo=horsMonth(keys), nmo=nuitMonth(keys);
     h+='<table><thead><tr><th>Date</th><th class="num">Interv.</th><th class="num">Temps compté</th><th class="num">Heures sup</th><th class="num">Km</th></tr></thead><tbody>';
     keys.forEach(function(k){
       var d=days[k], r=compute(d), nb=d.interventions.filter(function(i){return i.ticket||i.debut||i.fin}).length;
       if(r.counted!==null) totC+=r.counted; if(r.hs){ totH+=r.hs; nbHs++; } totK+=r.km; totI+=nb;
       var cgk=congeOf(d);
       if(cgk&&r.counted===null&&!nb){ h+='<tr><td>'+fmtDate(k)+'</td><td colspan="4">🏖️ '+CG_LABEL[cgk]+'</td></tr>'; t.push(fmtDate(k)+' | '+CG_LABEL[cgk]); return; }
+      if(r.nuitActive&&!nb){ var npr=num(d.nuitTarif); h+='<tr><td>'+fmtDate(k)+'</td><td colspan="4">🌙 Travail de nuit'+(d.nuitTicket?' · '+esc(d.nuitTicket):'')+' · <b>'+(npr?eur(npr):'tarif non renseigné')+'</b></td></tr>'; t.push(fmtDate(k)+' | Travail de nuit'+(d.nuitTicket?' - '+d.nuitTicket:'')+' | '+(npr?eur(npr):'tarif non renseigné')); return; }
       h+='<tr><td>'+fmtDate(k)+'</td><td class="num">'+nb+'</td><td class="num">'+fmt(r.counted)+'</td><td class="num"><b>'+(r.hs?fmt(r.hs):'–')+'</b></td><td class="num">'+(r.km?Math.round(r.km*10)/10:'–')+'</td></tr>';
       t.push(fmtDate(k)+' | '+nb+' interv. | compté '+fmt(r.counted)+' | HS '+(r.hs?fmt(r.hs):'–')+' | '+(r.km?Math.round(r.km*10)/10:0)+' km');
     });
@@ -4113,14 +4122,16 @@ var PZ_MAP={"sermoyer":"1.1","arbigny":"1.1","saint benigne":"1.1","pont de vaux
       (fm.astN?'<div class="l"><span>Portes d\'astreinte<small>'+fm.astPortes+' porte(s)</small></span><b>'+eur(fm.ast)+'</b></div>':'')+
       (fm.primeN?'<div class="l"><span>Primes d\'astreinte<small>'+fm.primeN+' semaine(s)</small></span><b>'+eur(fm.prime)+'</b></div>':'')+
       (fm.horsN?'<div class="l"><span>Portes hors astreinte<small>'+fm.horsN+' porte(s)</small></span><b>'+eur(fm.hors)+'</b></div>':'')+
+      (fm.nuitN?'<div class="l"><span>🌙 Travail de nuit<small>'+fm.nuitN+' nuit(s)</small></span><b>'+eur(fm.nuit)+'</b></div>':'')+
       '<div class="l t"><span>Total estimé du mois<small>en plus du salaire</small></span><b>'+eur(fm.total)+'</b></div></div>';
     var sal=num(settings.salaire);
     if(sal>0) h+='<div class="fin" style="margin-top:10px"><div class="l"><span>Salaire net de base</span><b>'+eur(sal)+'</b></div><div class="l"><span>+ heures sup, primes et astreintes</span><b>'+eur(fm.total)+'</b></div><div class="l t"><span>À toucher ce mois-ci (estimé)<small>aussi ajouté en bas du PDF du mois</small></span><b>'+eur(sal+fm.total)+'</b></div></div>';
     t.push('TOTAL : '+keys.length+' jours | '+totI+' interventions | compté '+fmt(totC)+' | HS '+fmt(totH)+' ('+totH+' min) | '+Math.round(totK*10)/10+' km');
     if(hmo.n) t.push('PORTES HORS ASTREINTE : '+hmo.n+' porte(s) | '+eur(hmo.total));
+    if(nmo.n) t.push('TRAVAIL DE NUIT : '+nmo.n+' nuit(s) | '+eur(nmo.total));
     t.push('HEURES SUP EN EUROS : '+fmt(totH)+' x '+eur(taux())+'/h = '+eur(fm.hs));
     if(fm.primeN) t.push('PRIMES ASTREINTE : '+fm.primeN+' semaine(s) = '+eur(fm.prime));
-    t.push('TOTAL ESTIME DU MOIS : '+eur(fm.total)+' (heures sup '+eur(fm.hs)+(fm.astN?' + portes astreinte '+eur(fm.ast):'')+(fm.primeN?' + primes '+eur(fm.prime):'')+(fm.horsN?' + portes hors astreinte '+eur(fm.hors):'')+')');
+    t.push('TOTAL ESTIME DU MOIS : '+eur(fm.total)+' (heures sup '+eur(fm.hs)+(fm.astN?' + portes astreinte '+eur(fm.ast):'')+(fm.primeN?' + primes '+eur(fm.prime):'')+(fm.horsN?' + portes hors astreinte '+eur(fm.hors):'')+(fm.nuitN?' + travail de nuit '+eur(fm.nuit):'')+')');
     if(amo.n) t.push('ASTREINTE : '+amo.n+' jour(s) | '+amo.portes+' porte(s) | '+eur(amo.total));
     return {html:h,text:t.join('\n')};
   }
