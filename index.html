@@ -802,9 +802,13 @@
     <h2>Retour à la maison</h2>
     <div class="row">
       <div class="field"><label for="retour">Heure de retour</label><input type="time" id="retour"></div>
+      <div class="field"><label for="retourDate">Date de retour</label><input type="date" id="retourDate"></div>
+    </div>
+    <div class="row">
       <div class="field"><label for="kmRetour">Kilométrage (compteur)</label><input type="number" id="kmRetour" min="0" step="0.1" inputmode="decimal" placeholder="0"></div>
       <div class="field"><label for="pause">Pause à déduire (min)</label><input type="number" id="pause" min="0" step="1" inputmode="numeric" placeholder="0"></div>
     </div>
+    <div class="dpnote" style="margin-top:6px">À remplir seulement si tu rentres après minuit (ex. parti à 22h, rentré à 5h le lendemain) : mets la date du lendemain ici.</div>
     <div class="photo"><div id="ph-retour"></div><input type="file" id="file-retour" accept="image/*" multiple style="display:none"><div class="msg" id="phmsg-retour"></div></div>
   </section>
 
@@ -1742,12 +1746,25 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
   function congeMonth(keys){ var o={cp:[],css:[],fe:[]}; keys.forEach(function(k){ var c=congeOf(days[k]); if(c) o[c].push(k); }); o.n=o.cp.length+o.css.length+o.fe.length; return o; }
   function toMin(t){ if(!t) return null; var p=t.split(':'); return (+p[0])*60+(+p[1]); }
   function diff(a,b){ var x=toMin(a), y=toMin(b); if(x===null||y===null) return null; return ((y-x)%1440+1440)%1440; }
+  // Comme diff(), mais tient compte d'une date de fin explicite (ex. retour
+  // le lendemain après minuit) au lieu de supposer toujours < 24h.
+  function diffDated(baseDate,t1,endDate,t2){
+    if(!t1||!t2) return null;
+    if(!endDate||endDate===baseDate||!baseDate) return diff(t1,t2);
+    var m1=/^(\d{4})-(\d{2})-(\d{2})$/.exec(baseDate), m2=/^(\d{4})-(\d{2})-(\d{2})$/.exec(endDate);
+    if(!m1||!m2) return diff(t1,t2);
+    var p1=t1.split(':'), p2=t2.split(':');
+    var d1=new Date(+m1[1],+m1[2]-1,+m1[3],+p1[0],+p1[1]);
+    var d2=new Date(+m2[1],+m2[2]-1,+m2[3],+p2[0],+p2[1]);
+    var min=Math.round((d2-d1)/60000);
+    return (min>=0)?min:null;
+  }
   function fmt(min){ if(min===null||isNaN(min)) return '–'; var h=Math.floor(min/60), m=Math.round(min%60); return h+' h '+String(m).padStart(2,'0'); }
   function num(v){ var n=parseFloat(String(v).replace(',','.')); return isNaN(n)?0:n; }
 
   function isFreeDay(d){ if(d.tard) return true; var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d.date||''); if(!m) return false; var w=new Date(+m[1],+m[2]-1,+m[3],12).getDay(); return w===0||w===6; }
   function compute(d){
-    var total=diff(d.depart,d.retour);
+    var total=diffDated(d.date,d.depart,d.retourDate,d.retour);
     var pause=Math.max(0,Math.round(num(d.pause)));
     var interv=0, firstT3=null, lastT6=null;
     var nuitActive=!!(d.nuit&&!d.nuitCompter);
@@ -1758,7 +1775,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     });
     if(d.dp&&d.dpc){ var dq=diff(d.dpA,d.dpD); if(dq!==null&&dq>0) interv+=dq; [d.dpA,d.dpD].forEach(function(t){ if(!t) return; if(firstT3===null||t<firstT3) firstT3=t; if(lastT6===null||t>lastT6) lastT6=t; }); }
     var span=(firstT3&&lastT6)?diff(firstT3,lastT6):null;
-    var retourTrip=(lastT6&&d.retour)?diff(lastT6,d.retour):null;
+    var retourTrip=(lastT6&&d.retour)?diffDated(d.date,lastT6,d.retourDate,d.retour):null;
     var mode=settings.mode, counted=null;
     if(mode==='retour'){ counted=(span===null||retourTrip===null)?null:Math.max(0,span+retourTrip-pause); }
     else if(mode==='tout'){ counted=(total===null)?null:Math.max(0,total-pause); }
@@ -3116,7 +3133,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
   function fillStatic(){
     renderConge();
     $('date').value=cur.date||''; $('depart').value=cur.depart||''; $('kmAller').value=cur.kmAller||'';
-    $('retour').value=cur.retour||''; $('kmRetour').value=cur.kmRetour||''; $('pause').value=cur.pause||'';
+    $('retour').value=cur.retour||''; $('retourDate').value=cur.retourDate||''; $('kmRetour').value=cur.kmRetour||''; $('pause').value=cur.pause||'';
     $('dpOn').checked=!!cur.dp; $('dpC').checked=!!cur.dpc; $('dpFields').style.display=cur.dp?'':'none'; $('dpA').value=cur.dpA||''; $('dpD').value=cur.dpD||''; $('dpMotif').value=cur.dpMotif||'';
     $('nuitOn').checked=!!cur.nuit; $('nuitCompter').checked=!!cur.nuitCompter; $('nuitFields').style.display=cur.nuit?'':'none'; $('nuitTarif').value=cur.nuitTarif||''; $('nuitTicket').value=cur.nuitTicket||''; $('nuitMotif').value=cur.nuitMotif||'';
     $('xh').value=cur.xh||''; $('xm').value=cur.xm||''; $('xmotif').value=cur.xmotif||'';
@@ -3130,7 +3147,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
   $('dpOn').addEventListener('change',function(){ cur.dp=this.checked?'1':''; $('dpFields').style.display=this.checked?'':'none'; saveDraft(); renderResult(); });
   $('nuitCompter').addEventListener('change',function(){ cur.nuitCompter=this.checked?'1':''; saveDraft(); renderResult(); });
   $('nuitOn').addEventListener('change',function(){ cur.nuit=this.checked?'1':''; $('nuitFields').style.display=this.checked?'':'none'; saveDraft(); renderResult(); });
-  ['date','depart','kmAller','retour','kmRetour','pause','xh','xm','xmotif','dpA','dpD','dpMotif','nuitTarif','nuitTicket','nuitMotif'].forEach(function(id){
+  ['date','depart','kmAller','retour','retourDate','kmRetour','pause','xh','xm','xmotif','dpA','dpD','dpMotif','nuitTarif','nuitTicket','nuitMotif'].forEach(function(id){
     $(id).addEventListener('input',function(){ cur[id]=this.value; saveDraft(); renderResult(); });
   });
   $('tauxHs').addEventListener('input',function(){ settings.tauxHs=num(this.value); store(KEY_SET,settings); renderResult(); renderHist(); });
@@ -3428,7 +3445,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
   }
   function cur0motif(d){ return String(d.xmotif||'').trim(); }
   function norm(d){
-    return JSON.stringify([congeOf(d),d.tard?'1':'',d.depart||'',String(d.kmAller||''),d.retour||'',String(d.kmRetour||''),String(d.pause||''),String(d.xh||''),String(d.xm||''),String(d.xmotif||''),d.dp?'1':'',d.dpc?'1':'',d.dpA||'',d.dpD||'',d.dpMotif||'',d.nuit?'1':'',d.nuitCompter?'1':'',String(d.nuitTarif||''),d.nuitTicket||'',d.nuitMotif||'',
+    return JSON.stringify([congeOf(d),d.tard?'1':'',d.depart||'',String(d.kmAller||''),d.retour||'',d.retourDate||'',String(d.kmRetour||''),String(d.pause||''),String(d.xh||''),String(d.xm||''),String(d.xmotif||''),d.dp?'1':'',d.dpc?'1':'',d.dpA||'',d.dpD||'',d.dpMotif||'',d.nuit?'1':'',d.nuitCompter?'1':'',String(d.nuitTarif||''),d.nuitTicket||'',d.nuitMotif||'',
       (d.interventions||[]).filter(function(i){return i&&(i.ticket||i.debut||i.fin||crFilled(i));}).map(function(i){return [i.ticket||'',i.debut||'',i.fin||'',crKey(i),JSON.stringify(i.pieces||[]),i.comment||''];}),
       astOf(d)?[String(d.astreinte.zone||''),String(d.astreinte.portes||''),String(d.astreinte.prix||''),astTks(d.astreinte).map(function(t){return [t.tk||'',t.t3||'',t.t6||'',t.cnt||'',t.prix||'',crKey(astItemOf(t))];})]:null,
       horsOf(d)?horsItems(d).map(function(i){return [i.zone||'',i.ticket||'',i.t3||'',i.t6||'',String(i.prix||'')];}):null]);
@@ -4031,8 +4048,9 @@ var PZ_MAP={"sermoyer":"1.1","arbigny":"1.1","saint benigne":"1.1","pont de vaux
       t.push('- '+(i.ticket?'Ticket '+i.ticket:'Intervention '+(n+1))+' : '+'T3 '+(i.debut||'?')+' → T6 '+(i.fin||'?')+' ('+(x===null?'–':fmt(x))+')'+(i.comment?' - '+i.comment:''));
       if(crFilled(i)){ var cc=crOf(i); var ci=[cc.lieu,num(cc.soudures)?cc.soudures+' soudure(s)':'',cc.nacelle?'nacelle':''].filter(Boolean).join(', '); t.push('   Compte rendu joint au PDF'+(ci?' ('+ci+')':'')); h+='<tr><td colspan="3" style="color:var(--muted);font-size:13px">📝 Compte rendu'+(ci?' : '+esc(ci):'')+'</td></tr>'; }
     });
-    h+='<tr><td>Retour maison</td><td class="num">'+esc(d.retour||'–')+'</td><td class="num">'+(num(d.kmRetour)?num(d.kmRetour)+' km':'')+'</td></tr>';
-    t.push('Retour maison : '+(d.retour||'–')+(num(d.kmRetour)?' ('+num(d.kmRetour)+' km)':''));
+    var rdPlus=(d.retourDate&&d.date&&d.retourDate!==d.date);
+    h+='<tr><td>Retour maison</td><td class="num">'+esc(d.retour||'–')+(rdPlus?' <small style="color:var(--muted)">(+1 jour)</small>':'')+'</td><td class="num">'+(num(d.kmRetour)?num(d.kmRetour)+' km':'')+'</td></tr>';
+    t.push('Retour maison : '+(d.retour||'–')+(rdPlus?' (le lendemain, '+d.retourDate+')':'')+(num(d.kmRetour)?' ('+num(d.kmRetour)+' km)':''));
     var A=astOf(d);
     if(A){ var at=astTotal(A); h+='<tr><td>🚨 Astreinte'+(A.zone?' · '+esc(A.zone):'')+'</td><td class="num">'+num(A.portes)+' porte(s) × '+eur(num(A.prix))+'</td><td class="num"><b>'+eur(at)+'</b></td></tr>'; t.push('Astreinte'+(A.zone?' ('+A.zone+')':'')+' : '+num(A.portes)+' porte(s) × '+eur(num(A.prix))+' = '+eur(at)); }
     if(A) astTks(A).forEach(function(T){ var ai=astItemOf(T); if(!(T.tk||T.t3||T.t6||crFilled(ai))) return; var xx=(T.t3&&T.t6)?diff(T.t3,T.t6):null; h+='<tr><td>🚨 Ticket astreinte'+(T.tk?' · '+esc(T.tk):'')+'</td><td class="num">T3 '+esc(T.t3||'?')+' → T6 '+esc(T.t6||'?')+'</td><td class="num">'+((xx>0&&T.cnt!=='0')?'<b>'+fmt(xx)+'</b> ':'')+(num(T.prix)?'<b>'+eur(num(T.prix))+'</b>':'')+((xx>0&&T.cnt!=='0')||num(T.prix)?'':'–')+'</td></tr>'; t.push('Ticket astreinte'+(T.tk?' '+T.tk:'')+' : T3 '+(T.t3||'?')+' → T6 '+(T.t6||'?')+((xx>0&&T.cnt!=='0')?' ('+fmt(xx)+' compté en heures sup)':'')+(num(T.prix)?' - prix '+eur(num(T.prix)):'')+(crFilled(ai)?' - compte rendu joint au PDF':'')); });
@@ -4335,7 +4353,7 @@ var PZ_MAP={"sermoyer":"1.1","arbigny":"1.1","saint benigne":"1.1","pont de vaux
       var x=diff(i.debut,i.fin);
       body.push([(i.ticket?'Ticket '+ws(i.ticket):'Intervention '+(n+1))+(i.comment?'\n'+ws(i.comment):''),'T3 '+(i.debut||'?')+'   -   T6 '+(i.fin||'?'),x===null?'–':fmt(x)]);
     });
-    body.push(['Retour à la maison',d.retour||'–',kmTxt(d.kmRetour)]);
+    body.push(['Retour à la maison',(d.retour||'–')+((d.retourDate&&d.date&&d.retourDate!==d.date)?' (+1 jour)':''),kmTxt(d.kmRetour)]);
     var o=tableBase(); o.startY=y+2; o.head=[['Étape','Horaire','Durée / km']]; o.body=body;
     o.columnStyles={1:{halign:'center'},2:{halign:'right'}};
     o.didParseCell=function(h){ if(h.section==='body'&&(h.row.index===0||h.row.index===body.length-1)){ h.cell.styles.fontStyle='bold'; } };
@@ -5147,7 +5165,8 @@ var PZ_MAP={"sermoyer":"1.1","arbigny":"1.1","saint benigne":"1.1","pont de vaux
     its=its.filter(function(i){return i&&typeof i==='object'}).map(function(i){ var o={id:uid(),ticket:cleanStr(i.ticket),debut:cleanTime(i.debut),fin:cleanTime(i.fin)}; var cm=cleanStr(i.comment).trim().slice(0,140); if(cm) o.comment=cm; var c=cleanCr(i.cr); if(c) o.cr=c; var pcs=cleanPieces(i.pieces); if(pcs.length) o.pieces=pcs; return o; });
     if(!its.length) its=[{id:uid(),ticket:'',debut:'',fin:''}];
     sortInts(its);
-    return {date:key,conge:congeOf(d),tard:d.tard?'1':'',depart:cleanTime(d.depart),kmAller:cleanStr(d.kmAller),retour:cleanTime(d.retour),kmRetour:cleanStr(d.kmRetour),pause:cleanStr(d.pause),xh:cleanStr(d.xh),xm:cleanStr(d.xm),xmotif:cleanStr(d.xmotif).slice(0,140),dp:d.dp?'1':'',dpc:(d.dp&&d.dpc)?'1':'',dpA:cleanTime(d.dpA),dpD:cleanTime(d.dpD),dpMotif:cleanStr(d.dpMotif).slice(0,140),nuit:d.nuit?'1':'',nuitCompter:(d.nuit&&d.nuitCompter)?'1':'',nuitTarif:cleanStr(d.nuitTarif),nuitTicket:cleanStr(d.nuitTicket).slice(0,40),nuitMotif:cleanStr(d.nuitMotif).slice(0,140),interventions:its,astreinte:cleanAst(d.astreinte),hors:cleanHors(d.hors)};
+    var rd=cleanStr(d.retourDate); if(!/^\d{4}-\d{2}-\d{2}$/.test(rd)) rd='';
+    return {date:key,conge:congeOf(d),tard:d.tard?'1':'',depart:cleanTime(d.depart),kmAller:cleanStr(d.kmAller),retour:cleanTime(d.retour),retourDate:rd,kmRetour:cleanStr(d.kmRetour),pause:cleanStr(d.pause),xh:cleanStr(d.xh),xm:cleanStr(d.xm),xmotif:cleanStr(d.xmotif).slice(0,140),dp:d.dp?'1':'',dpc:(d.dp&&d.dpc)?'1':'',dpA:cleanTime(d.dpA),dpD:cleanTime(d.dpD),dpMotif:cleanStr(d.dpMotif).slice(0,140),nuit:d.nuit?'1':'',nuitCompter:(d.nuit&&d.nuitCompter)?'1':'',nuitTarif:cleanStr(d.nuitTarif),nuitTicket:cleanStr(d.nuitTicket).slice(0,40),nuitMotif:cleanStr(d.nuitMotif).slice(0,140),interventions:its,astreinte:cleanAst(d.astreinte),hors:cleanHors(d.hors)};
   }
   $('restoreFile').addEventListener('change',function(){
     var f=this.files&&this.files[0]; var input=this; if(!f) return;
