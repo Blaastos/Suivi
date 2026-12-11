@@ -3690,11 +3690,12 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
   // export CSV
   $('csv').addEventListener('click',function(){
     var keys=Object.keys(days).sort();
-    var rows=[['Date','Départ','Retour','Pause (min)','Km aller','Km retour','T3→T6 (min)','Trajet retour (min)','Temps compté (min)','Heures sup (min)','Tickets']];
+    var rows=[['Date','Départ','Retour','Pause (min)','Km aller','Km retour','T3→T6 (min)','Trajet retour (min)','Temps compté (min)','Heures sup (min)','Travail de nuit (€)','Tickets']];
     keys.forEach(function(k){
       var d=days[k], r=compute(d);
       var tickets=d.interventions.filter(function(i){return i.ticket||i.debut||i.fin}).map(function(i){return (i.ticket||'?')+' '+(i.debut||'')+'-'+(i.fin||'')}).join(' | ');
-      rows.push([k,d.depart,d.retour,d.pause||0,d.kmAller||0,d.kmRetour||0,r.span===null?'':r.span,r.retourTrip===null?'':r.retourTrip,r.counted===null?'':r.counted,r.hs===null?'':r.hs,tickets]);
+      var nuitTxt=(d.nuit&&!d.nuitCompter&&num(d.nuitTarif))?num(d.nuitTarif):'';
+      rows.push([k,d.depart,d.retour,d.pause||0,d.kmAller||0,d.kmRetour||0,r.span===null?'':r.span,r.retourTrip===null?'':r.retourTrip,r.counted===null?'':r.counted,r.hs===null?'':r.hs,nuitTxt,tickets]);
     });
     var csv='﻿'+rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(';')}).join('\r\n');
     var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
